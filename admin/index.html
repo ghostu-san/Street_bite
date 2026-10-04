@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Street Bite 🔥 — Admin POS</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e5c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Street Bite">
+<link rel="apple-touch-icon" href="../logo2.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #dce8d6;
+  --bg2:       #e8f0e0;
+  --white:     #ffffff;
+  --amber:     #f5a623;
+  --amber-lt:  #fbe8bc;
+  --green:     #1e5c3a;
+  --green-mid: #2d7a50;
+  --green-lt:  #4aab72;
+  --green-pale:#e4f2ea;
+  --red:       #e03a2a;
+  --red-lt:    #fdecea;
+  --text:      #111111;
+  --text-mid:  #444444;
+  --text-soft: #888888;
+  --sidebar-w: 240px;
+  --shadow:    0 4px 18px rgba(0,0,0,0.09);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.14);
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; overflow-x:hidden; max-width:100vw; }
+body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; max-width:100vw; }
+
+/* ─── LOGIN ─── */
+#loginScreen {
+  position:fixed; inset:0; background:var(--green);
+  display:flex; align-items:center; justify-content:center; z-index:9999;
+  background: radial-gradient(ellipse at 30% 20%, #2d7a50 0%, #1e5c3a 60%, #13402a 100%);
+}
+.login-card {
+  background:var(--white); border-radius:var(--r-lg); padding:44px 40px;
+  width:100%; max-width:420px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from { transform:scale(.85); opacity:0; } to { transform:scale(1); opacity:1; } }
+.login-logo { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--green); margin-bottom:4px; }
+.login-sub { font-size:.78rem; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:.5px; margin-bottom:28px; }
+.login-label { font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--text-mid); margin-bottom:6px; display:block; }
+.login-input {
+  width:100%; padding:12px 16px; border:2px solid #e0e0e0; border-radius:var(--r-sm);
+  font-family:'Nunito',sans-serif; font-size:.95rem; font-weight:700; outline:none;
+  transition:border-color .2s; margin-bottom:16px;
+}
+.login-input:focus { border-color:var(--green); }
+.login-btn {
+  width:100%; padding:14px; background:var(--green); color:white; border:none;
+  border-radius:var(--r-sm); font-family:'Fredoka One',cursive; font-size:1.1rem;
+  cursor:pointer; transition:transform .15s, background .15s; margin-top:4px;
+}
+.login-btn:hover { background:var(--green-mid); }
+.login-btn:active { transform:scale(.97); }
+.login-err { color:var(--red); font-size:.8rem; font-weight:700; margin-top:8px; display:none; }
+
+/* ─── MAIN LAYOUT ─── */
+#app { display:none; min-height:100vh; max-width:100vw; }
+.layout { display:flex; min-height:100vh; width:100%; overflow-x:hidden; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width:var(--sidebar-w); background:var(--green); position:fixed; top:0; left:0;
+  height:100vh; display:flex; flex-direction:column; z-index:100;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+}
+.sb-brand {
+  padding:24px 20px 18px; border-bottom:1px solid rgba(255,255,255,0.12);
+}
+.sb-logo { font-family:'Fredoka One',cursive; font-size:1.5rem; color:white; }
+.sb-tagline { font-size:.65rem; font-weight:700; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.5px; }
+.sb-nav { flex:1; padding:12px 0; }
+.nav-item {
+  display:flex; align-items:center; gap:12px; padding:12px 20px;
+  color:rgba(255,255,255,.65); font-weight:800; font-size:.88rem;
+  cursor:pointer; transition:all .18s; border-left:3px solid transparent;
+  user-select:none;
+}
+.nav-item:hover { background:rgba(255,255,255,.08); color:white; }
+.nav-item.active { background:rgba(255,255,255,.13); color:white; border-left-color:var(--amber); }
+.nav-icon { font-size:1.1rem; width:22px; text-align:center; }
+.sb-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,.12); }
+.sb-logout {
+  display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.6);
+  font-size:.82rem; font-weight:800; cursor:pointer; transition:color .18s;
+}
+.sb-logout:hover { color:white; }
+
+/* ─── MAIN CONTENT ─── */
+.main { margin-left:var(--sidebar-w); flex:1; min-height:100vh; min-width:0; }
+
+/* ─── TOP BAR ─── */
+.topbar {
+  background:var(--white); padding:16px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+  box-shadow:0 1px 12px rgba(0,0,0,.07); position:sticky; top:0; z-index:50;
+}
+.topbar-title { font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--text); }
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.topbar-date { font-size:.8rem; font-weight:700; color:var(--text-soft); }
+.topbar-badge {
+  background:var(--green-pale); color:var(--green); font-size:.75rem;
+  font-weight:900; padding:4px 12px; border-radius:50px;
+}
+
+/* ─── PAGES ─── */
+.page { display:none; padding:24px 28px; }
+.page.active { display:block; }
+
+/* ─── POS LAYOUT ─── */
+.pos-layout { display:grid; grid-template-columns:1fr 380px; gap:20px; align-items:start; }
+
+/* ─── SEARCH ─── */
+.search-wrap { position:relative; margin-bottom:14px; }
+.search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1rem; pointer-events:none; }
+.search-input {
+  width:100%; padding:12px 16px 12px 40px; border:2px solid transparent;
+  border-radius:50px; background:var(--white); font-family:'Nunito',sans-serif;
+  font-size:.9rem; font-weight:700; outline:none; box-shadow:var(--shadow);
+  transition:border-color .2s;
+}
+.search-input:focus { border-color:var(--green); }
+.search-input::placeholder { color:#bbb; font-weight:600; }
+
+/* ─── CATEGORY PILLS ─── */
+.cat-scroll { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.cat-pill {
+  background:var(--white); border:2px solid transparent; border-radius:50px;
+  padding:7px 14px; font-family:'Nunito',sans-serif; font-size:.8rem; font-weight:800;
+  color:var(--text-mid); cursor:pointer; display:flex; align-items:center; gap:4px;
+  box-shadow:var(--shadow); transition:all .18s; white-space:nowrap;
+}
+.cat-pill.active { background:var(--green); color:white; border-color:var(--green); }
+.cat-pill:hover:not(.active) { border-color:var(--green); }
+
+/* ─── MENU TABLE ─── */
+.menu-section-label { font-family:'Fredoka One',cursive; font-size:1rem; color:var(--text-soft); text-transform:uppercase; letter-spacing:.5px; padding:4px 0 8px; }
+.pos-items { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px; margin-bottom:16px; }
+.pos-item {
+  background:var(--white); border-radius:var(--r-sm); padding:14px 12px;
+  cursor:pointer; transition:all .15s; border:2px solid transparent;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; gap:4px;
+}
+.pos-item:hover { border-color:var(--green); transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.pos-item:active { transform:scale(.97); }
+.pi-emoji { font-size:1.8rem; margin-bottom:2px; }
+.pi-name { font-weight:800; font-size:.85rem; line-height:1.2; color:var(--text); }
+.pi-cat { font-size:.65rem; font-weight:900; color:var(--green-lt); text-transform:uppercase; letter-spacing:.5px; }
+.pi-price { font-family:'Fredoka One',cursive; font-size:1rem; color:var(--text); margin-top:auto; }
+.pi-sizes { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.pi-sz { background:var(--bg2); border-radius:4px; padding:2px 6px; font-size:.63rem; font-weight:800; color:var(--text-mid); cursor:pointer; border:1.5px solid transparent; transition:.15s; }
+.pi-sz:hover { border-color:var(--green); background:var(--green-pale); }
+/* pi-meta and pi-price-wrap are transparent wrappers on desktop */
+.pi-meta { display:contents; }
+.pi-price-wrap { display:contents; }
+.pi-add-btn {
+  display:none; background:var(--green); color:white; border:none; border-radius:50%;
+  width:28px; height:28px; font-size:1.1rem; font-weight:900;
+  align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+  transition:background .15s;
+}
+.pi-add-btn:hover { background:var(--green-mid); }
+
+/* ─── POS CARD TOP (mobile only, hidden on desktop) ─── */
+.pi-card-top { display:contents; } /* transparent on desktop — emoji renders inline */
+.ch-pizza,.ch-sandwich,.ch-burger,.ch-pasta,.ch-fries,
+.ch-wrap,.ch-beverage,.ch-mocktail,.ch-side,.ch-dip,.ch-cold-drink,.ch-default { background:none; }
+
+/* ─── ORDER PANEL ─── */
+.order-panel {
+  background:var(--white); border-radius:var(--r-lg); box-shadow:var(--shadow-lg);
+  position:sticky; top:84px; display:flex; flex-direction:column; max-height:calc(100vh - 110px);
+  overflow:hidden;
+}
+.op-header { padding:18px 18px 14px; border-bottom:1px solid #f0f0eb; }
+.op-title { font-family:'Fredoka One',cursive; font-size:1.3rem; }
+.op-table-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.op-table-label { font-size:.75rem; font-weight:800; color:var(--text-soft); white-space:nowrap; }
+.op-table-input {
+  flex:1; padding:7px 12px; border:2px solid #e0e0e0; border-radius:var(--r-sm);
+  font-family:'Nunito',sans-serif; font-size:.85rem; font-weight:700; outline:none;
+  transition:border-color .2s;
+}
+.op-table-input:focus { border-color:var(--green); }
+.op-field-group { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.op-row-inline { display: flex; align-items: center; gap: 8px; }
+
+.op-items { flex:1; overflow-y:auto; padding:12px 14px; }
+.op-empty { text-align:center; padding:30px 0; color:var(--text-soft); font-weight:700; font-size:.9rem; }
+.op-empty .oe-icon { font-size:2.5rem; margin-bottom:8px; }
+.order-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f5f5ef; }
+.order-row:last-child { border-bottom:none; }
+.or-name { flex:1; font-weight:800; font-size:.85rem; line-height:1.3; }
+.or-size { font-size:.7rem; color:var(--text-soft); font-weight:700; }
+.or-qty-wrap { display:flex; align-items:center; gap:4px; }
+.or-qty-btn {
+  width:26px; height:26px; border:none; border-radius:50%;
+  background:var(--bg2); color:var(--text); font-size:.95rem; font-weight:900;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:.15s;
+}
+.or-qty-btn:hover { background:var(--green); color:white; }
+.or-qty { font-weight:900; font-size:.9rem; min-width:22px; text-align:center; }
+.or-price { font-family:'Fredoka One',cursive; font-size:.95rem; min-width:52px; text-align:right; }
+.or-remove { background:none; border:none; font-size:.95rem; cursor:pointer; color:var(--text-soft); transition:color .15s; }
+.or-remove:hover { color:var(--red); }
+.op-footer { padding:14px 18px; border-top:1px solid #f0f0eb; background:var(--white); }
+.op-subtotal { display:flex; justify-content:space-between; font-size:.82rem; font-weight:700; color:var(--text-soft); margin-bottom:4px; }
+.op-total { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.op-total-label { font-family:'Fredoka One',cursive; font-size:1.1rem; }
+.op-total-amt { font-family:'Fredoka One',cursive; font-size:1.6rem; color:var(--green); }
+.op-actions { display:flex; gap:8px; }
+.btn-clear {
+  flex:1; padding:11px; border:2px solid #e0e0e0; background:transparent;
+  border-radius:var(--r-sm); font-family:'Fredoka One',cursive; font-size:.95rem;
+  cursor:pointer; color:var(--text-mid); transition:.15s;
+}
+.btn-clear:hover { border-color:var(--red); color:var(--red); }
+.btn-print {
+  flex:2; padding:11px; background:var(--green); color:white; border:none;
+  border-radius:var(--r-sm); font-family:'Fredoka One',cursive; font-size:1rem;
+  cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn-print:hover { background:var(--green-mid); }
+.btn-print:active { transform:scale(.97); }
+
+/* ─── DASHBOARD ─── */
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+.stat-card {
+  background:var(--white); border-radius:var(--r-md); padding:22px 20px;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; gap:4px;
+}
+.stat-icon { font-size:1.6rem; margin-bottom:4px; }
+.stat-label { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-soft); }
+.stat-val { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--text); line-height:1; }
+.stat-sub { font-size:.75rem; font-weight:700; color:var(--green); }
+.section-title { font-family:'Fredoka One',cursive; font-size:1.4rem; margin-bottom:14px; }
+
+/* ─── ORDER HISTORY ─── */
+.orders-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+.btn-export {
+  padding:10px 18px; background:var(--amber); color:var(--text); border:none;
+  border-radius:var(--r-sm); font-family:'Fredoka One',cursive; font-size:.95rem;
+  cursor:pointer; display:flex; align-items:center; gap:6px; transition:.15s;
+}
+.btn-export:hover { background:#e8961a; }
+.orders-table-wrap { background:var(--white); border-radius:var(--r-md); box-shadow:var(--shadow); overflow:hidden; }
+.orders-table { width:100%; border-collapse:collapse; }
+.orders-table th { background:var(--green); color:white; padding:12px 16px; font-family:'Fredoka One',cursive; font-size:.9rem; text-align:left; white-space:nowrap; }
+.orders-table td { padding:12px 16px; border-bottom:1px solid #f0f0eb; font-size:.85rem; font-weight:700; vertical-align:top; }
+.orders-table tr:last-child td { border-bottom:none; }
+.orders-table tr:hover td { background:#fafaf6; }
+.order-items-list { font-size:.78rem; color:var(--text-soft); font-weight:600; line-height:1.6; max-width:220px; }
+.badge-table { background:var(--green-pale); color:var(--green); border-radius:50px; padding:2px 10px; font-size:.75rem; font-weight:900; }
+.no-orders { padding:40px; text-align:center; color:var(--text-soft); font-weight:700; }
+
+/* ─── SIZE PICKER MODAL ─── */
+.size-modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter:blur(4px);
+  z-index:500; display:none; align-items:flex-end; justify-content:center;
+}
+.size-modal-overlay.active { display:flex; }
+.size-modal {
+  background:var(--white); border-radius:var(--r-lg) var(--r-lg) 0 0;
+  padding:24px 24px 32px; width:100%; max-width:520px;
+  animation: slideUp .25s cubic-bezier(.34,1.26,.64,1);
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.sm-handle { width:40px; height:4px; background:#e0e0e0; border-radius:4px; margin:0 auto 18px; }
+.sm-item-header { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+.sm-emoji { font-size:2.4rem; }
+.sm-name { font-family:'Fredoka One',cursive; font-size:1.3rem; }
+.sm-desc { font-size:.78rem; color:var(--text-soft); font-weight:600; }
+.sm-sizes-label { font-size:.72rem; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:var(--text-soft); margin-bottom:10px; }
+.sm-sizes { display:flex; gap:10px; flex-wrap:wrap; }
+.sm-sz-btn {
+  flex:1; min-width:80px; padding:14px 10px; border:2px solid #e0e0e0; background:white;
+  border-radius:var(--r-sm); cursor:pointer; transition:all .18s; text-align:center;
+}
+.sm-sz-btn:hover { border-color:var(--green); background:var(--green-pale); }
+.sm-sz-btn.selected { border-color:var(--green); background:var(--green); color:white; }
+.sm-sz-label { font-family:'Fredoka One',cursive; font-size:1.1rem; display:block; }
+.sm-sz-price { font-size:.78rem; font-weight:800; display:block; margin-top:2px; }
+.sm-add-btn {
+  width:100%; margin-top:18px; padding:14px; background:var(--green); color:white; border:none;
+  border-radius:var(--r-sm); font-family:'Fredoka One',cursive; font-size:1.1rem;
+  cursor:pointer; transition:.15s;
+}
+.sm-add-btn:hover { background:var(--green-mid); }
+.sm-add-btn:disabled { background:#ccc; cursor:not-allowed; }
+
+/* ─── WEEKLY SPECIALS ─── */
+.weekly-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:16px; }
+.weekly-card {
+  background:var(--white); border-radius:var(--r-sm); padding:14px 12px;
+  box-shadow:var(--shadow); border:2px solid transparent; transition:all .15s; cursor:pointer;
+}
+.weekly-card:hover { border-color:var(--amber); transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.weekly-card:active { transform:scale(.97); }
+.wc-day { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:var(--amber); margin-bottom:4px; }
+.wc-name { font-family:'Fredoka One',cursive; font-size:1rem; line-height:1.2; margin-bottom:6px; }
+.wc-items { font-size:.72rem; color:var(--text-soft); font-weight:600; line-height:1.6; margin-bottom:8px; }
+.wc-footer { display:flex; align-items:center; justify-content:space-between; }
+.wc-price { font-family:'Fredoka One',cursive; font-size:1.1rem; color:var(--green); }
+.wc-add { width:30px; height:30px; background:var(--amber); border:none; border-radius:50%; color:var(--text); font-size:1.1rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s; }
+.wc-add:hover { background:#e8961a; }
+
+
+/* ─── RECEIPT PRINT REIMAGINED ─── */
+@media print {
+  body > * { display:none !important; }
+  #receiptPrint { display:block !important; }
+  @page { margin:0; size:58mm auto; }
+}
+#receiptPrint {
+  display:none; font-family:'Nunito', 'Segoe UI', sans-serif; 
+  width:58mm; padding:6mm 4mm; color:#000; background: #fff;
+}
+.rp-center { text-align:center; margin-bottom: 8px; }
+.rp-logo { width:34mm; height:auto; margin-bottom:6px; filter: grayscale(1); }
+.rp-title { font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.rp-sub { font-size:10px; font-weight:700; color: #444; margin-bottom:8px; line-height:1.4; }
+.rp-divider { border-top:1.5px dashed #000; margin:6px 0; }
+.rp-row { display:flex; justify-content:space-between; font-size:11px; margin:3px 0; font-weight: 700; }
+.rp-label { font-size: 9px; text-transform: uppercase; color: #555; font-weight: 800; letter-spacing: 0.5px; }
+.rp-val { font-size: 11px; font-weight: 800; }
+.rp-item-qty { font-size: 10px; font-weight: 800; color: #444; }
+.rp-item-price { font-size: 11px; font-weight: 900; }
+.rp-total-row { display:flex; justify-content:space-between; align-items: baseline; margin-top:6px; padding: 4px 0; }
+.rp-total-lbl { font-size: 12px; font-weight: 900; text-transform: uppercase; }
+.rp-total-val { font-size:18px; font-weight:900; }
+.rp-footer { font-size:10px; text-align:center; margin-top:10px; font-weight: 700; line-height: 1.4; }
+.rp-thanks { font-size: 12px; font-weight: 900; margin-bottom: 4px; }
+
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(30px);
+  background:var(--text); color:white; padding:10px 22px; border-radius:50px;
+  font-size:.85rem; font-weight:700; opacity:0; transition:all .3s; z-index:9999;
+  white-space:nowrap; pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ─── TOPBAR CART BUTTON ─── */
+.topbar-cart-btn {
+  display:none; align-items:center; gap:6px;
+  background:var(--green); color:white; border:none;
+  border-radius:50px; padding:7px 14px;
+  font-family:'Fredoka One',cursive; font-size:.95rem;
+  cursor:pointer; transition:background .15s;
+}
+.topbar-cart-btn:hover { background:var(--green-mid); }
+.topbar-cart-count {
+  background:var(--amber); color:var(--text); border-radius:50px;
+  padding:1px 7px; font-size:.75rem; font-weight:900;
+}
+
+/* ─── INSTALL BUTTON ─── */
+.btn-install {
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(30, 92, 58, 0.25);
+}
+.btn-install:hover { background: var(--green-mid); transform: translateY(-1px); }
+@media (max-width: 600px) {
+  .btn-install { padding: 8px; width: 38px; height: 38px; justify-content: center; }
+  .btn-install span { display: none; }
+}
+
+/* ─── NOTIFICATION BUTTON ─── */
+.btn-notif {
+  background: var(--amber);
+  color: var(--text);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.2);
+}
+.btn-notif:hover {
+  background: #e8961a;
+  transform: translateY(-1px);
+}
+.btn-notif:active {
+  transform: scale(0.96);
+}
+.btn-notif.hidden {
+  display: none;
+}
+@media (max-width: 600px) {
+  .btn-notif {
+    padding: 8px;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+  }
+  .btn-notif span {
+    display: none;
+  }
+}
+
+/* ─── MENU ITEM CARDS — compact ─── */
+.pos-items { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; margin-bottom:16px; }
+.pos-item { padding:10px 9px; gap:2px; }
+.pi-emoji { font-size:1.4rem; margin-bottom:0; }
+.pi-name { font-size:.78rem; }
+.pi-cat { font-size:.6rem; }
+.pi-price { font-size:.88rem; }
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,0,0,.15); border-radius:4px; }
+
+/* ─── MOBILE BOTTOM NAV ─── */
+.mobile-nav {
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:200;
+  background:var(--white); border-top:1px solid #e8e8e0;
+  box-shadow:0 -4px 20px rgba(0,0,0,.1);
+  padding:6px 0 max(6px, env(safe-area-inset-bottom));
+}
+.mobile-nav-inner { display:flex; }
+.mn-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 4px; cursor:pointer; color:var(--text-soft); font-size:.65rem;
+  font-weight:800; text-transform:uppercase; letter-spacing:.3px; transition:.15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.mn-item.active { color:var(--green); }
+.mn-icon { font-size:1.3rem; line-height:1; }
+
+/* ─── MOBILE FLOATING ORDER BTN ─── */
+.fab-order {
+  display:none; position:fixed; bottom:74px; left:50%; transform:translateX(-50%);
+  background:var(--green); color:white; border:none; border-radius:50px;
+  padding:14px 24px; font-family:'Fredoka One',cursive; font-size:1rem;
+  cursor:pointer; box-shadow:0 6px 20px rgba(30,92,58,.4); z-index:190;
+  align-items:center; gap:10px; white-space:nowrap; transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.fab-order:active { transform:translateX(-50%) scale(.96); }
+.fab-order-count {
+  background:var(--amber); color:var(--text); border-radius:50px;
+  padding:2px 8px; font-size:.8rem; font-weight:900;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) and (min-width: 769px) {
+  .pos-layout { grid-template-columns:1fr; }
+  .order-panel { position:static; max-height:none; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display:none; }
+  .mobile-nav { display:block; }
+  .fab-order { display:flex; }
+  .main { margin-left:0; padding-bottom:130px; }
+  .topbar { padding:12px 16px; }
+  .topbar-date { display:none; }
+  .topbar-cart-btn { display:flex; }
+  .page { padding:14px 12px; }
+
+  /* POS: order panel as right-side drawer */
+  .pos-layout { display:block; }
+  .order-panel {
+    position:fixed; top:0; right:0; bottom:0; z-index:300;
+    width:min(340px, 88vw);
+    border-radius:var(--r-lg) 0 0 var(--r-lg);
+    max-height:100vh;
+    transform:translateX(100%);
+    transition:transform .3s cubic-bezier(.34,1.1,.64,1);
+    box-shadow:-8px 0 30px rgba(0,0,0,.18);
+  }
+  .order-panel.mobile-open { transform:translateX(0); }
+  .order-panel-backdrop {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.4);
+    z-index:299; backdrop-filter:blur(2px);
+  }
+  .order-panel-backdrop.active { display:block; }
+  .op-handle { display:none; }
+
+  /* FAB: position bottom-right for drawer trigger */
+  .fab-order {
+    bottom:84px; left:auto; right:16px;
+    transform:none; border-radius:50px;
+  }
+  .fab-order:active { transform:scale(.96); }
+
+  /* POS menu: 2-col card grid inspired by customer app */
+  .pos-items {
+    grid-template-columns:repeat(2,1fr) !important;
+    gap:10px; background:transparent;
+    border-radius:0; box-shadow:none; overflow:visible;
+  }
+  .pos-item {
+    flex-direction:column !important; align-items:stretch;
+    padding:0; gap:0; border-radius:var(--r-md);
+    border:2px solid transparent; box-shadow:var(--shadow);
+    overflow:hidden; background:var(--white);
+  }
+  .pos-item:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); border-color:var(--green); }
+  .pos-item:active { transform:scale(.97); }
+
+  /* Activate colored card tops */
+  .pi-card-top {
+    display:flex !important; align-items:center; justify-content:center;
+    height:90px; position:relative;
+  }
+  .ch-pizza    { background:linear-gradient(145deg,#fff3e0,#ffd8a8); }
+  .ch-sandwich { background:linear-gradient(145deg,#fff8e1,#ffe8a0); }
+  .ch-burger   { background:linear-gradient(145deg,#fff3e0,#ffcc80); }
+  .ch-pasta    { background:linear-gradient(145deg,#fce4ec,#f8bbd0); }
+  .ch-fries    { background:linear-gradient(145deg,#fffde7,#fff59d); }
+  .ch-wrap     { background:linear-gradient(145deg,#e8f5e9,#c8e6c9); }
+  .ch-beverage { background:linear-gradient(145deg,#e3f2fd,#90caf9); }
+  .ch-mocktail { background:linear-gradient(145deg,#ede7f6,#ce93d8); }
+  .ch-side     { background:linear-gradient(145deg,#f3e5f5,#e1bee7); }
+  .ch-dip      { background:linear-gradient(145deg,#e0f2f1,#80cbc4); }
+  .ch-default  { background:linear-gradient(145deg,#f0f0f0,#e0e0e0); }
+  .pi-emoji {
+    font-size:3.2rem !important; margin-bottom:0;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.13));
+    transform:rotate(-8deg);
+    transition:transform .2s;
+  }
+  .pos-item:active .pi-emoji { transform:rotate(0deg) scale(1.08); }
+
+  /* Card body */
+  .pi-meta { display:flex !important; flex-direction:column; padding:10px 11px 12px; flex:1; }
+  .pi-name { font-family:'Fredoka One',cursive; font-size:.95rem !important; line-height:1.2; margin-bottom:2px; }
+  .pi-cat { font-size:.6rem !important; margin-bottom:4px; }
+  .pi-sizes { margin-top:4px; margin-bottom:6px; }
+  .pi-sz { font-size:.6rem; padding:2px 5px; }
+
+  /* Price + add row */
+  .pi-price-wrap { display:flex !important; align-items:center; justify-content:space-between; margin-top:auto; padding:0 11px 11px; }
+  .pi-price { font-size:1.05rem !important; margin-top:0; }
+  .pi-add-btn { display:flex; width:32px; height:32px; font-size:1.2rem; }
+
+  /* Order panel: green-header sheet */
+  .op-header { background:var(--green); border-radius:0; padding:16px 18px; }
+  .op-title { color:white; font-size:1.4rem; }
+  .op-table-label { color:rgba(255,255,255,.75); }
+  .op-table-input { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.25); color:white; }
+  .op-table-input::placeholder { color:rgba(255,255,255,.45); }
+  .op-table-input:focus { border-color:var(--amber); }
+
+  /* Cart rows: bg2 bubbles */
+  .order-row {
+    background:var(--bg2); border-radius:var(--r-sm);
+    margin-bottom:8px; padding:10px 12px;
+    border-bottom:none;
+  }
+  .order-row:last-child { border-bottom:none; }
+
+  /* Hide staff badge on mobile to give cart btn room */
+  .topbar-badge { display:none; }
+
+  /* Order history cards */
+  .orders-table-wrap { display:none; }
+  .orders-cards { display:block !important; }
+  .order-card { background:var(--white); border-radius:var(--r-md); padding:16px; box-shadow:var(--shadow); margin-bottom:10px; }
+  .oc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .oc-id { font-family:'Fredoka One',cursive; font-size:1rem; color:var(--text-soft); }
+  .oc-total { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--green); }
+  .oc-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .oc-tag { background:var(--bg2); border-radius:50px; padding:3px 10px; font-size:.72rem; font-weight:800; color:var(--text-mid); }
+  .oc-items { font-size:.78rem; color:var(--text-soft); font-weight:600; line-height:1.7; border-top:1px solid #f0f0eb; padding-top:8px; }
+  .orders-header { flex-direction:column; align-items:flex-start; gap:10px; }
+  .btn-export { width:100%; justify-content:center; }
+
+  /* Cat pills */
+  .cat-scroll { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+  .cat-scroll::-webkit-scrollbar { display:none; }
+
+  /* Feedback / Reviews */
+  #feedbackGrid { display: block !important; }
+  .reviews-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+    gap: 16px; 
+    margin-top: 20px; 
+  }
+  .review-card {
+    background: var(--white);
+    border-radius: var(--r-md);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--amber);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .review-card.expanded { grid-column: 1 / -1; max-width: 600px; margin: 0 auto; width: 100%; }
+  
+  .rev-name { font-family:'Fredoka One',cursive; font-size:1.1rem; color:var(--text); }
+  .rev-date { font-size:.7rem; font-weight:700; color:var(--text-soft); margin-bottom:12px; }
+  .rev-stars { color:var(--amber); font-size:1.2rem; margin:12px 0; }
+  .rev-comment { 
+    font-size:0.95rem; font-weight:700; color:var(--text-mid); line-height:1.4; 
+    overflow-wrap: break-word; word-wrap: break-word; word-break: break-word;
+    display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 10px 0;
+  }
+  .review-card.expanded .rev-comment { 
+    display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; 
+  }
+  
+  .rev-badge { 
+    background: var(--bg2); color: var(--text-mid); 
+    font-size: 0.72rem; font-weight: 800; 
+    padding: 6px 12px; border-radius: 50px; 
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 15px;
+  }
+  
+  .rev-expanded-details { display: none; margin-top: 20px; border-top: 2px dashed var(--bg); padding-top: 20px; }
+  .review-card.expanded .rev-expanded-details { display: block; animation: fadeIn 0.3s ease; }
+  
+  .rev-expand-hint { 
+    text-align: center; margin-top: 15px; font-size: 0.65rem; 
+    font-weight: 800; color: var(--text-soft); text-transform: uppercase; 
+    letter-spacing: 1px; border-top: 1px solid var(--bg); padding-top: 10px;
+  }
+  .review-card.expanded .rev-expand-hint { display: none; }
+
+  .feedback-stats { 
+    display:flex; gap:24px; background:var(--white); padding:24px; 
+    border-radius:var(--r-md); box-shadow:var(--shadow); margin-bottom:28px; 
+    align-items:center; border: 1px solid rgba(0,0,0,0.05);
+  }
+  .stat-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--green-pale); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive; font-size: 1.8rem;
+  }
+  .stat-info { flex:1; }
+  .stat-lbl { font-size:.75rem; font-weight:900; color:var(--text-soft); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px; }
+  .stat-main { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--text); }
+
+  /* Toast above FAB */
+  .toast { bottom:155px; }
+
+  .stat-grid { grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); }
+  .weekly-grid { grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); }
+  .live-orders-grid { grid-template-columns:1fr; }
+}
+
+@media (max-width: 420px) {
+  .login-card { padding:32px 20px; }
+  .pos-items { grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .stat-grid { grid-template-columns:repeat(2, 1fr); }
+  .topbar-title { font-size:1.2rem; }
+}
+
+/* ─── LIVE ORDERS ─── */
+/* ─── LIVE ORDERS PREMIUM CARDS ─── */
+.live-orders-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+
+.live-card {
+  cursor:pointer; background:var(--white); border-radius:var(--r-md);
+  box-shadow: var(--shadow);
+  overflow:hidden; border-left:6px solid #e0e0e0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  display: flex; flex-direction: column;
+}
+
+.live-card:hover { transform:translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* Status Colors */
+.live-card.status-pending   { border-left-color: var(--amber); }
+.live-card.status-confirmed { border-left-color: var(--green); }
+.live-card.status-hold      { border-left-color: var(--text-soft); }
+.live-card.status-done      { border-left-color: #ccc; opacity: 0.7; }
+
+/* Pulsing for Pending */
+@keyframes pulse-pending {
+  0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(245, 166, 35, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
+}
+.live-card.status-pending { animation: pulse-pending 2s infinite; }
+
+.live-card.expanded {
+  grid-column: 1 / -1; max-width: 850px; margin: 10px auto; width: 100%;
+  border-left-width: 10px;
+}
+
+.lc-header {
+  padding: 16px 20px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  background: linear-gradient(to right, var(--bg2), var(--white));
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  gap: 12px;
+}
+
+.lc-id { font-family:'Fredoka One',cursive; font-size:1.2rem; color:var(--text); letter-spacing: 0.5px; }
+.lc-time { font-size:.75rem; font-weight:800; color:var(--text-soft); display: flex; align-items: center; gap: 4px; }
+
+.lc-table-badge {
+  background: var(--green); color: white;
+  padding: 6px 14px; border-radius: var(--r-sm);
+  font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+  box-shadow: 0 4px 10px rgba(30, 92, 58, 0.2);
+}
+.status-pending .lc-table-badge { background: var(--amber); }
+
+.lc-summary {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text-soft);
+  background: var(--bg2); padding: 4px 10px; border-radius: 8px; align-self: flex-start;
+}
+
+.lc-body { padding: 20px; flex: 1; }
+
+/* Items List */
+.lc-items { list-style:none; margin-bottom:20px; }
+.lc-items li {
+  font-size: 0.9rem; font-weight: 700; color: var(--text);
+  padding: 10px 0; display: flex; justify-content: space-between;
+  border-bottom: 1px solid var(--bg);
+}
+.lc-items li:last-child { border-bottom: none; }
+
+/* Info Grid Styling */
+.lc-info-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  margin: 20px 0; background: var(--bg2); border-radius: var(--r-sm); padding: 18px;
+  border: 1px solid var(--bg);
+}
+.lc-info-box { display: flex; flex-direction: column; gap: 4px; }
+.lc-info-label { font-size: 0.65rem; font-weight: 900; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.8px; }
+.lc-info-val { font-size: 0.95rem; font-weight: 800; color: var(--text); }
+
+.lc-instruction-box {
+  margin: 15px 0; background: var(--amber-lt); color: #7b5c1a;
+  border-radius: var(--r-sm); padding: 14px 18px; border-left: 5px solid var(--amber);
+  box-shadow: 0 2px 8px rgba(245, 166, 35, 0.1);
+}
+
+.lc-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 20px 0; padding-top: 15px; border-top: 2px dashed var(--bg);
+}
+.lc-total-label { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--text-soft); }
+.lc-total-amt { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: var(--green); }
+
+.lc-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.lc-btn {
+  flex: 1; min-width: 100px; padding: 12px 10px; border: none;
+  border-radius: var(--r-sm); font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+  cursor: pointer; transition: all 0.2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.lc-btn:active { transform: scale(0.96); }
+
+/* Expand Hint */
+.lc-expand-hint {
+  text-align: center; padding: 10px;
+  font-size: 0.7rem; font-weight: 900; color: var(--text-soft);
+  background: var(--bg2); border-top: 1px solid var(--bg);
+  text-transform: uppercase; letter-spacing: 1.5px;
+  transition: all 0.2s;
+}
+.live-card:hover .lc-expand-hint { background: var(--bg); color: var(--text); }
+
+.status-pill { padding: 4px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; }
+.status-pill.pending   { background: var(--amber-lt); color: #b7791f; }
+.status-pill.confirmed { background: var(--green-pale); color: var(--green); }
+.status-pill.hold      { background: var(--bg); color: var(--text-soft); }
+
+.expanded .lc-summary, .expanded .lc-expand-hint { display: none; }
+.lc-expanded-content { display: none; }
+.expanded .lc-expanded-content { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.live-empty { text-align: center; padding: 80px 20px; color: var(--text-soft); }
+.live-empty .le-icon { font-size:3rem; margin-bottom:12px; }
+.live-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; flex-wrap:wrap; }
+.live-filter-pills { display:flex; gap:8px; flex-wrap:wrap; }
+.lf-pill { padding:6px 14px; border-radius:50px; font-size:.78rem; font-weight:800; cursor:pointer; border:2px solid transparent; background:var(--white); box-shadow:var(--shadow); color:var(--text-mid); transition:.15s; }
+.lf-pill.active { background:var(--green); color:white; border-color:var(--green); }
+.nav-badge { background:var(--red); color:white; border-radius:50%; width:18px; height:18px; font-size:.65rem; font-weight:900; display:none; align-items:center; justify-content:center; margin-left:6px; }
+.nav-badge.show { display:flex; }
+.nav-item { display:flex; align-items:center; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🔥 Street Bite</div>
+    <div class="login-sub">Admin Panel — Staff Only</div>
+    <label class="login-label">Username</label>
+    <input class="login-input" id="loginUser" type="text" placeholder="Enter username" autocomplete="off">
+    <label class="login-label">Password</label>
+    <input class="login-input" id="loginPass" type="password" placeholder="Enter password" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-err" id="loginErr">❌ Invalid credentials. Try again.</div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">🔥 Street Bite</div>
+        <div class="sb-tagline">POS Dashboard</div>
+      </div>
+      <div class="sb-nav">
+        <div class="nav-item active" id="nav-pos" onclick="showPage('pos')">
+          <span class="nav-icon">🧾</span> Billing POS
+        </div>
+        <div class="nav-item" id="nav-live" onclick="showPage('live')">
+          <span class="nav-icon">⚡</span> Live Orders
+          <span class="nav-badge" id="liveOrdersBadge">0</span>
+        </div>
+        <div class="nav-item" id="nav-orders" onclick="showPage('orders')">
+          <span class="nav-icon">📋</span> Order History
+        </div>
+        <div class="nav-item" id="nav-feedback" onclick="showPage('feedback')">
+          <span class="nav-icon">🌟</span> Feedback
+        </div>
+      </div>
+      <div class="sb-footer">
+        <div class="sb-logout" onclick="logout()">
+          <span>🚪</span> Logout
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <div class="topbar-title" id="pageTitle">Billing POS</div>
+        <div class="topbar-right">
+          <button class="btn-install" id="btnInstall" onclick="handleInstall()" style="display:none">
+            📲 <span>Install App</span>
+          </button>
+          <button class="btn-notif" id="btnNotif" onclick="handleNotificationToggle()">
+            🔔 <span>Turn on Notifications</span>
+          </button>
+          <div class="topbar-date" id="topbarDate"></div>
+          <div class="topbar-badge" id="topbarBadge">Staff</div>
+          <button class="topbar-cart-btn" id="topbarCartBtn" onclick="toggleMobileOrder()">
+            🛒 <span class="topbar-cart-count" id="topbarCartCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── POS PAGE ── -->
+      <div class="page active" id="page-pos">
+        <div class="pos-layout">
+          <!-- Left: Menu -->
+          <div>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" id="posSearch" placeholder="Search menu items…" oninput="renderPosMenu()">
+            </div>
+            <div class="cat-scroll" id="posCatScroll"></div>
+            <div id="posMenuItems"></div>
+          </div>
+
+          <!-- Right: Order Panel -->
+          <div class="order-panel" id="orderPanel">
+            <div class="op-handle" id="opHandle"></div>
+            <div class="op-header">
+              <div class="op-title">Current Order</div>
+              <div class="op-field-group">
+                <div class="op-row-inline">
+                  <span class="op-table-label">Table:</span>
+                  <input class="op-table-input" id="posTable" type="text" placeholder="No. / Home">
+                </div>
+                <div class="op-row-inline">
+                  <span class="op-table-label">Name:</span>
+                  <input class="op-table-input" id="posCustomerName" type="text" placeholder="Customer Name">
+                </div>
+                <div class="op-row-inline">
+                  <span class="op-table-label">Phone:</span>
+                  <input class="op-table-input" id="posCustomerPhone" type="tel" placeholder="Mobile Number">
+                </div>
+              </div>
+            </div>
+
+            <div class="op-items" id="opItems">
+              <div class="op-empty"><div class="oe-icon">🛒</div>No items added yet</div>
+            </div>
+            <div class="op-footer">
+              <div class="op-subtotal"><span>Items</span><span id="opItemCount">0</span></div>
+              <div class="op-total">
+                <span class="op-total-label">Total</span>
+                <span class="op-total-amt" id="opTotalAmt">₹0</span>
+              </div>
+              <div class="op-actions">
+                <button class="btn-clear" onclick="clearOrder()">🗑 Clear</button>
+                <button class="btn-print" id="btnUpdateOrder" style="display:none;background:var(--amber);color:var(--text);flex:1;" onclick="updateEditedOrder()">💾 Save Changes</button>
+                <button class="btn-print" id="btnPrintReceiptBtn" onclick="printReceipt()">🖨️ Print Receipt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LIVE ORDERS PAGE ── -->
+      <div class="page" id="page-live">
+        <div class="live-header">
+          <div class="section-title" style="margin:0">⚡ Live Orders</div>
+          <div class="live-filter-pills">
+            <div class="lf-pill active" onclick="setLiveFilter('pending',this)">🟡 Pending</div>
+            <div class="lf-pill" onclick="setLiveFilter('confirmed',this)">🟢 Confirmed</div>
+            <div class="lf-pill" onclick="setLiveFilter('hold',this)">⏸ Hold</div>
+            <div class="lf-pill" onclick="setLiveFilter('all',this)">All</div>
+          </div>
+        </div>
+        <div class="live-orders-grid" id="liveOrdersGrid">
+          <div class="live-empty"><div class="le-icon">⚡</div>Waiting for orders…</div>
+        </div>
+      </div>
+
+      <!-- ── ORDERS PAGE ── -->
+      <div class="page" id="page-orders">
+        <div class="orders-header">
+          <div class="section-title" style="margin:0">All Orders</div>
+          <button class="btn-export" onclick="exportData()">⬇️ Export JSON</button>
+        </div>
+        <div class="orders-table-wrap">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Time</th>
+                <th>Table</th>
+                <th>Items</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+        <!-- Mobile cards view -->
+        <div class="orders-cards" id="ordersCards" style="display:none"></div>
+      </div>
+
+      <!-- ── FEEDBACK PAGE ── -->
+      <div class="page" id="page-feedback">
+        <div class="live-header" style="margin-bottom:24px;">
+            <div>
+                <div class="section-title" style="margin:0">🌟 Customer Feedback</div>
+                <div style="font-size:0.8rem; font-weight:700; color:var(--text-soft); margin-top:4px;">Hear what your diners are saying</div>
+            </div>
+        </div>
+
+        <div id="feedbackSummary" class="feedback-stats" style="display:none; margin-bottom:20px;">
+            <div class="stat-circle" id="avgRating">0.0</div>
+            <div class="stat-info">
+                <div class="stat-lbl">Community Rating</div>
+                <div class="stat-main">Over <span id="totalReviews" style="color:var(--green);">0</span> customer reviews!</div>
+            </div>
+            <div style="font-size:1.5rem">🔥</div>
+        </div>
+
+        <div class="orders-table-wrap" id="feedbackTableWrap">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th style="width:120px">Order ID</th>
+                <th style="width:160px">Date & Time</th>
+                <th style="width:150px">Table</th>
+                <th>Customer</th>
+                <th style="width:180px">Rating</th>
+                <th style="width:100px">Total</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackBody"></tbody>
+          </table>
+        </div>
+        
+        <div class="reviews-grid" id="feedbackGrid" style="display:none">
+            <!-- Mobile Grid View fallback -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════ ORDER PANEL BACKDROP ══════════ -->
+<div class="order-panel-backdrop" id="orderBackdrop" onclick="closeMobileOrder()"></div>
+
+<!-- ══════════ MOBILE FAB ══════════ -->
+<button class="fab-order" id="fabOrder" onclick="toggleMobileOrder()">
+  🛒 View Order <span class="fab-order-count" id="fabCount">0</span>
+</button>
+
+<!-- ══════════ MOBILE BOTTOM NAV ══════════ -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <div class="mn-item active" id="mn-pos" onclick="showPage('pos')">
+      <span class="mn-icon">🧾</span> POS
+    </div>
+    <div class="mn-item" id="mn-live" onclick="showPage('live')">
+      <span class="mn-icon">⚡</span> Live
+    </div>
+    <div class="mn-item" id="mn-orders" onclick="showPage('orders')">
+      <span class="mn-icon">📋</span> Orders
+    </div>
+    <div class="mn-item" id="mn-feedback" onclick="showPage('feedback')">
+      <span class="mn-icon">🌟</span> Feed
+    </div>
+    <div class="mn-item" id="mn-logout" onclick="logout()">
+      <span class="mn-icon">🚪</span> Logout
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════ SIZE PICKER MODAL ══════════ -->
+<div class="size-modal-overlay" id="sizeModal" onclick="if(event.target===this)closeSizeModal()">
+  <div class="size-modal">
+    <div class="sm-handle"></div>
+    <div class="sm-item-header">
+      <div class="sm-emoji" id="smEmoji"></div>
+      <div>
+        <div class="sm-name" id="smName"></div>
+        <div class="sm-desc" id="smDesc"></div>
+      </div>
+    </div>
+    <div class="sm-sizes-label">Choose a size</div>
+    <div class="sm-sizes" id="smSizes"></div>
+    <button class="sm-add-btn" id="smAddBtn" disabled onclick="confirmSize()">Add to Order</button>
+  </div>
+</div>
+
+<!-- ══════════ RECEIPT (hidden, print-only) ══════════ -->
+<div id="receiptPrint"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ════════════ SUPABASE CONFIG ════════════ */
+const SUPABASE_URL = 'https://gslmcwtgihkfbdmsnjmt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_9h1wkEwzgfVB-q1ezuaI9Q_j9L8v5q4';
+const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ════════════ LIVE ORDERS STATE ════════════ */
+let liveOrders = [];
+let liveFilter = 'pending';
+let expandedOrders = new Set();
+let currentEditOrderId = null;
+
+function toggleOrderExpand(id) {
+  if (expandedOrders.has(id)) expandedOrders.delete(id);
+  else expandedOrders.add(id);
+  renderLiveOrders();
+}
+
+function parseOrderNote(note) {
+  if (!note) return {};
+  const parts = note.split(' | ');
+  const data = { name:'Customer', address:'', instructions:'', rating:'', phone:'', payment:'', reviewComment:'' };
+  parts.forEach(p => {
+    p = p.trim();
+    if (p.startsWith('👤')) data.name = p.replace('👤 ', '').trim();
+    else if (p.startsWith('📍') || p.startsWith('🏠')) data.address = p.slice(2).trim();
+    else if (p.startsWith('📞')) data.phone = p.replace('📞 ', '').trim();
+    else if (p.startsWith('💳')) data.payment = p.replace('💳 ', '').trim();
+    else if (p.startsWith('📝')) data.instructions = p.replace('📝 ', '').trim();
+    else if (p.startsWith('💬')) data.reviewComment = p.replace('💬 ', '').trim();
+    else if (p.includes('⭐ Rating')) data.rating = p.split(': ')[1] || '';
+  });
+  return data;
+}
+
+async function fetchLiveOrders() {
+  const { data, error } = await _supabase
+    .from('orders').select('*')
+    .in('status', ['pending','confirmed','hold'])
+    .order('created_at', { ascending: false });
+  if (!error) { liveOrders = data || []; renderLiveOrders(); updateLiveBadge(); }
+}
+
+function subscribeToOrders() {
+  _supabase.channel('orders-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+      if (payload.eventType === 'INSERT') {
+        liveOrders.unshift(payload.new);
+        playDing();
+        showBrowserNotification(payload.new);
+        showToast('🔔 New order — Table ' + payload.new.table_no + '!');
+      } else if (payload.eventType === 'UPDATE') {
+        const idx = liveOrders.findIndex(o => o.id === payload.new.id);
+        if (idx !== -1) liveOrders[idx] = payload.new;
+        else liveOrders.unshift(payload.new);
+      }
+      renderLiveOrders();
+      updateLiveBadge();
+    })
+    .subscribe();
+}
+
+function setLiveFilter(f, el) {
+  liveFilter = f;
+  document.querySelectorAll('.lf-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderLiveOrders();
+}
+
+function renderLiveOrders() {
+  const grid = document.getElementById('liveOrdersGrid');
+  if (!grid) return;
+  const filtered = liveFilter === 'all'
+    ? liveOrders
+    : liveOrders.filter(o => o.status === liveFilter);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="live-empty"><div class="le-icon">⚡</div>${liveFilter === 'pending' ? 'No pending orders right now' : 'Nothing here'}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(o => {
+    const isExpanded = expandedOrders.has(o.id);
+    const items = Array.isArray(o.items) ? o.items : [];
+    const d = new Date(o.created_at);
+    const timeStr = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    const info = parseOrderNote(o.note);
+    
+    const itemsHTML = items.map(i =>
+      `<li><span>${i.emoji||'🍽️'} ${i.name}${i.size?' ('+i.size+')':''} × ${i.qty}</span><span>₹${i.price*i.qty}</span></li>`
+    ).join('');
+
+    const summaryItems = items.slice(0, 2).map(i => i.emoji || '🍽️').join(' ');
+    const summaryText = items.length > 2 ? `${summaryItems} +${items.length-2} more` : summaryItems;
+
+    let actions = '';
+    const editBtn = `<button class="lc-btn edit" style="background:#e3f2fd;color:#1976d2;" onclick="event.stopPropagation();editLiveOrder(${o.id})">✏️ Edit Items</button>`;
+    if (o.status === 'pending') {
+      actions = `
+        ${editBtn}
+        <button class="lc-btn confirm" onclick="event.stopPropagation();confirmAndLoadCart(${o.id})">✅ Confirm & Load Cart</button>
+        <button class="lc-btn hold" onclick="event.stopPropagation();updateOrderStatus(${o.id},'hold')">⏸ Hold</button>
+        <button class="lc-btn" style="background:#fee;color:var(--red);" onclick="event.stopPropagation();deleteOrder(${o.id})">🗑 Delete</button>`;
+    } else if (o.status === 'confirmed') {
+      actions = `
+        ${editBtn}
+        <button class="lc-btn cart" onclick="event.stopPropagation();loadOrderToCart(${o.id})">🛒 Open in POS</button>
+        <button class="lc-btn printbtn" onclick="event.stopPropagation();printLiveReceipt(${o.id})">🖨️ Print & Ready</button>
+        <button class="lc-btn" style="background:#fee;color:var(--red);" onclick="event.stopPropagation();deleteOrder(${o.id})">🗑 Delete</button>`;
+    } else if (o.status === 'hold') {
+      actions = `
+        ${editBtn}
+        <button class="lc-btn confirm" onclick="event.stopPropagation();confirmAndLoadCart(${o.id})">▶ Resume & Load Cart</button>
+        <button class="lc-btn" style="background:#fee;color:var(--red);" onclick="event.stopPropagation();deleteOrder(${o.id})">🗑 Delete</button>`;
+    }
+
+    return `
+    <div class="live-card status-${o.status} ${isExpanded?'expanded':''}" onclick="toggleOrderExpand(${o.id})">
+      <div class="lc-header">
+        <div>
+          <div class="lc-id">#${String(o.id).slice(-6)}</div>
+          <div class="lc-time">⏰ ${timeStr}</div>
+          <div class="lc-summary">${summaryText} | ${items.length} Items</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div class="lc-table-badge">Table ${o.table_no}</div>
+          <span class="status-pill ${o.status}">${o.status}</span>
+        </div>
+      </div>
+      
+      <div class="lc-body">
+        <div class="lc-expanded-content">
+          <ul class="lc-items">${itemsHTML}</ul>
+          
+          <div class="lc-info-grid">
+            <div class="lc-info-box">
+              <span class="lc-info-label">Customer</span>
+              <span class="lc-info-val">${info.name || 'Walk-in'}</span>
+            </div>
+            <div class="lc-info-box">
+              <span class="lc-info-label">Phone</span>
+              <span class="lc-info-val">${info.phone || 'N/A'}</span>
+            </div>
+            <div class="lc-info-box" style="grid-column: span 2;">
+              <span class="lc-info-label">Address / Table Location</span>
+              <span class="lc-info-val">${info.address || (o.table_no === 'Home' ? 'No address given' : 'Dining Area')}</span>
+            </div>
+            <div class="lc-info-box">
+              <span class="lc-info-label">Payment</span>
+              <span class="lc-info-val">${info.payment || 'At Counter'}</span>
+            </div>
+          </div>
+
+          ${info.instructions ? `
+          <div class="lc-instruction-box">
+            <span class="lc-info-label" style="color:#7b5c1a">Special Instructions</span>
+            <div style="font-size:.9rem; font-weight:700; margin-top:4px;">${info.instructions}</div>
+          </div>` : ''}
+        </div>
+
+        <div class="lc-total-row">
+          <div class="lc-total-label">${isExpanded ? 'Estimated Total' : 'Total'}</div>
+          <div class="lc-total-amt">₹${o.total}</div>
+        </div>
+        
+        <div class="lc-actions">${actions}</div>
+      </div>
+      <div class="lc-expand-hint">${isExpanded ? 'Tap to collapse' : 'Tap for more details'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ════════════ CONFIRM + LOAD INTO CART ════════════ */
+async function confirmAndLoadCart(id) {
+  const { error } = await _supabase.from('orders').update({ status: 'confirmed' }).eq('id', id);
+  if (error) { showToast('❌ Update failed'); return; }
+  const idx = liveOrders.findIndex(o => o.id == id);
+  if (idx !== -1) liveOrders[idx].status = 'confirmed';
+  updateLiveBadge();
+  loadOrderToCart(id);
+}
+
+function loadOrderToCart(id) {
+  const o = liveOrders.find(x => x.id == id);
+  if (!o) return;
+  const items = Array.isArray(o.items) ? o.items : [];
+  currentEditOrderId = id;
+
+  const info = parseOrderNote(o.note);
+
+  // Load items into POS order
+  posOrder = items.map(i => ({
+    key: i.name + (i.size||''),
+    id: i.name,
+    name: i.name,
+    emoji: i.emoji || '🍽️',
+    size: i.size || null,
+    price: i.price,
+    qty: i.qty
+  }));
+
+  // Set fields
+  document.getElementById('posTable').value = o.table_no;
+  document.getElementById('posCustomerName').value = info.name || '';
+  document.getElementById('posCustomerPhone').value = info.phone || '';
+
+  renderOrderPanel();
+  showPage('pos');
+  showToast(`🛒 Table ${o.table_no} loaded into POS — ready to print!`);
+}
+
+function editLiveOrder(id) {
+  const o = liveOrders.find(x => x.id == id);
+  if (!o) return;
+  currentEditOrderId = id;
+  const items = Array.isArray(o.items) ? o.items : [];
+  const info = parseOrderNote(o.note);
+
+  posOrder = items.map(i => ({
+    key: i.name + (i.size||''),
+    id: i.name,
+    name: i.name,
+    emoji: i.emoji || '🍽️',
+    size: i.size || null,
+    price: i.price,
+    qty: i.qty
+  }));
+
+  document.getElementById('posTable').value = o.table_no || '';
+  document.getElementById('posCustomerName').value = info.name || '';
+  document.getElementById('posCustomerPhone').value = info.phone || '';
+
+  renderOrderPanel();
+  showPage('pos');
+  showToast(`✏️ Editing Order #${String(id).slice(-6)}`);
+}
+
+async function updateEditedOrder() {
+  if (!currentEditOrderId) return;
+  if (posOrder.length === 0) { showToast('⚠️ Add items first!'); return; }
+  
+  const total = posOrder.reduce((s,o)=>s+o.price*o.qty,0);
+  const items = posOrder.map(i => ({ name: i.name, emoji: i.emoji, size: i.size || null, price: i.price, qty: i.qty }));
+  const table = document.getElementById('posTable').value || 'Counter';
+  const name = document.getElementById('posCustomerName').value.trim() || 'Customer';
+  const phone = document.getElementById('posCustomerPhone').value.trim();
+  const note = `👤 ${name}${phone ? ' | 📞 ' + phone : ''} | POS Updated`;
+
+  const { error } = await _supabase.from('orders').update({
+    items: items,
+    total: total,
+    table_no: String(table),
+    note: note
+  }).eq('id', currentEditOrderId);
+
+  if (error) {
+    console.error('Update failed:', error);
+    showToast('❌ Update failed');
+    return;
+  }
+
+  showToast('✅ Order updated successfully!');
+  clearOrder();
+  showPage('live');
+}
+
+/* ════════════ UPDATE STATUS ════════════ */
+async function updateOrderStatus(id, status) {
+  const { error } = await _supabase.from('orders').update({ status }).eq('id', id);
+  if (error) { showToast('❌ Update failed'); return; }
+  const idx = liveOrders.findIndex(o => o.id == id);
+  if (idx !== -1) liveOrders[idx].status = status;
+  renderLiveOrders();
+  updateLiveBadge();
+  const msgs = { confirmed:'✅ Confirmed!', hold:'⏸ On hold', done:'✓ Done' };
+  showToast(msgs[status] || 'Updated');
+}
+
+/* ════════════ DELETE ORDER ════════════ */
+async function deleteOrder(id) {
+  if (!confirm('Are you sure you want to permanently delete this order?')) return;
+  const { error } = await _supabase.from('orders').delete().eq('id', id);
+  if (error) { showToast('❌ Delete failed'); return; }
+  liveOrders = liveOrders.filter(o => o.id != id);
+  renderLiveOrders();
+  updateLiveBadge();
+  showToast('🗑 Order deleted');
+}
+
+/* ════════════ PRINT FROM LIVE ════════════ */
+function printLiveReceipt(id) {
+  const o = liveOrders.find(x => x.id == id);
+  if (!o) return;
+  const items = Array.isArray(o.items) ? o.items : [];
+  const info = parseOrderNote(o.note);
+  const now = new Date(o.created_at);
+  const itemRows = items.map(i => `
+    <div class="rp-row"><span>${i.name}${i.size?' ('+i.size+')':''}</span><span></span></div>
+    <div class="rp-row" style="font-size:9px"><span style="padding-left:8px">× ${i.qty} @ ₹${i.price}</span><span>₹${i.price*i.qty}</span></div>`).join('');
+  document.getElementById('receiptPrint').innerHTML = `
+    <div class="rp-center">
+      <img src="../logo2.png" class="rp-logo">
+      <div class="rp-title">Street Bite</div>
+      <div class="rp-sub">📞 +91 97855 13261<br>📞 +91 76890 87366</div>
+    </div>
+    <div class="rp-divider"></div>
+    <div class="rp-row"><span class="rp-label">Order #</span><span class="rp-val">${String(o.id).slice(-6)}</span></div>
+    <div class="rp-row"><span class="rp-label">Table</span><span class="rp-val">${o.table_no}</span></div>
+    <div class="rp-row"><span class="rp-label">Customer</span><span class="rp-val">${info.name || 'Walk-in'}</span></div>
+    ${info.phone ? `<div class="rp-row"><span class="rp-label">Phone</span><span class="rp-val">${info.phone}</span></div>` : ''}
+    <div class="rp-row"><span class="rp-label">Date</span><span class="rp-val">${now.toLocaleDateString('en-IN')}</span></div>
+    ${info.address ? `<div class="rp-row" style="margin-top:2px;"><span class="rp-label">Addr:</span><span class="rp-val" style="text-align:right; font-size:10px;">${info.address}</span></div>` : ''}
+    <div class="rp-divider"></div>${itemRows}
+
+    <div class="rp-divider"></div>
+    <div class="rp-total-row"><span class="rp-total-lbl">TOTAL</span><span class="rp-total-val">₹${o.total}</span></div>
+    <div class="rp-divider"></div>
+    <div class="rp-footer">
+      <div class="rp-thanks">Thank you for visiting!</div>
+      Come again soon 😊
+    </div>`;
+
+  setTimeout(() => {
+    window.print();
+    updateOrderStatus(id, 'done');
+  }, 100);
+}
+
+/* ════════════ BADGE ════════════ */
+function updateLiveBadge() {
+  const pending = liveOrders.filter(o => o.status === 'pending').length;
+  const badge = document.getElementById('liveOrdersBadge');
+  if (badge) { badge.textContent = pending; badge.classList.toggle('show', pending > 0); }
+}
+
+/* ════════════ AUDIO — Fixed for Android ════════════
+   Android Chrome blocks AudioContext until a real user
+   gesture happens. We create it ONCE on the notification
+   button tap and reuse it forever.
+══════════════════════════════════════════════════════ */
+let _audioCtx = null;
+
+function unlockAudio() {
+  if (_audioCtx) return;
+  try {
+    _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // Play a 0-length silent buffer — this fully unlocks the context on Android
+    const buf = _audioCtx.createBuffer(1, 1, 22050);
+    const src = _audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(_audioCtx.destination);
+    src.start(0);
+    startAudioHeartbeat(); // keep it alive forever
+  } catch(e) { console.warn('Audio unlock failed', e); }
+}
+
+async function playDing() {
+  if (!_audioCtx) return; // not unlocked yet — user hasn't tapped the bell
+  try {
+    const ctx = _audioCtx;
+    if (ctx.state === 'suspended') await ctx.resume();
+
+    const playNote = (freq, startTime, duration, vol) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = freq;
+      o.type = 'triangle';
+      g.gain.setValueAtTime(0, startTime);
+      g.gain.linearRampToValueAtTime(vol, startTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      o.start(startTime); o.stop(startTime + duration);
+    };
+    const now = ctx.currentTime;
+    playNote(880,     now,       0.6, 1.0); // A5
+    playNote(1108.73, now + 0.2, 0.6, 0.9); // C#6
+    playNote(1318.51, now + 0.4, 0.8, 1.0); // E6
+  } catch(e) { console.error('Sound failed', e); }
+}
+
+/* Keep AudioContext alive — Android suspends it after inactivity.
+   Playing a silent buffer every 30s prevents that. */
+function startAudioHeartbeat() {
+  setInterval(() => {
+    if (!_audioCtx) return;
+    if (_audioCtx.state === 'suspended') {
+      _audioCtx.resume();
+    } else {
+      // Play a completely silent buffer just to keep the context active
+      const buf = _audioCtx.createBuffer(1, 1, 22050);
+      const src = _audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(_audioCtx.destination);
+      src.start(0);
+    }
+  }, 30000); // every 30 seconds
+}
+
+/* ════════════ NOTIFICATIONS — Fixed for Android ═════════
+   new Notification() doesn't play sound on Android Chrome.
+   The ONLY way to get sound is via the Service Worker's
+   registration.showNotification() — so we use that.
+══════════════════════════════════════════════════════════ */
+let _swRegistration = null;
+
+async function handleNotificationToggle() {
+  // 1. Unlock audio on this user gesture (critical for Android)
+  unlockAudio();
+
+  if (!("Notification" in window)) {
+    showToast("❌ Notifications not supported in this browser."); return;
+  }
+
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') {
+    // Register service worker now if not already
+    await registerSW();
+    document.getElementById('btnNotif').innerHTML = '🔔 <span>Notifications On ✅</span>';
+    showToast("✅ Notifications + sound enabled!");
+  } else if (permission === 'denied') {
+    showToast("⚠️ Blocked in browser settings — go to Site Settings → Notifications → Allow.");
+  } else {
+    showToast("ℹ️ Permission dismissed.");
+  }
+}
+
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    _swRegistration = await navigator.serviceWorker.register('sw.js?v=3');
+    if (_swRegistration.update) _swRegistration.update();
+    // Listen for "navigate to live" messages from SW
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data?.type === 'NAVIGATE_LIVE') showPage('live');
+    });
+  } catch(e) { console.warn('SW registration failed', e); }
+}
+
+function showBrowserNotification(order) {
+  const itemsText = (order.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+
+  // Use SW notification (sounds on Android) if available
+  if (_swRegistration && Notification.permission === 'granted') {
+    _swRegistration.active?.postMessage({
+      type: 'SHOW_NOTIFICATION',
+      title: '🔥 New Order!',
+      body: `Table ${order.table_no} • ₹${order.total} — ${itemsText}`,
+      tag: 'order-' + order.id,
+      orderId: order.id
+    });
+    return;
+  }
+
+  // Fallback: plain Notification (no sound on Android but better than nothing)
+  if ("Notification" in window && Notification.permission === 'granted') {
+    const n = new Notification("🔥 New Order!", {
+      body: `Table ${order.table_no} • ₹${order.total}\n${itemsText}`,
+      icon: '../logo2.png',
+      tag: 'order-' + order.id,
+      requireInteraction: true
+    });
+    n.onclick = () => { window.focus(); showPage('live'); n.close(); };
+  }
+}
+</script>
+
+<script>
+/* ════════════ PWA INIT ════════════ */
+// Register SW immediately on load (so it's ready before user taps bell)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // 1. Register with updateViaCache: 'none' to always fetch latest sw.js from server
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      _swRegistration = reg;
+      
+      // 2. Poll for updates immediately
+      if (reg.update) reg.update();
+
+      // 3. If a new SW is waiting, it means a deployment happened. 
+      // We already have skipWaiting() in sw.js, so it will activate 
+      // and trigger the controllerchange event below.
+
+      navigator.serviceWorker.addEventListener('message', e => {
+        if (e.data?.type === 'NAVIGATE_LIVE') showPage('live');
+      });
+    }).catch(e => console.warn('SW failed:', e));
+
+    // 4. Reload the page once the new Service Worker takes over
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  });
+}
+
+// PWA Install prompt — show "Install App" button when browser offers it
+let _installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _installPrompt = e;
+  const btn = document.getElementById('btnInstall');
+  if (btn) btn.style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  _installPrompt = null;
+  const btn = document.getElementById('btnInstall');
+  if (btn) btn.style.display = 'none';
+  showToast('✅ Street Bite installed as app!');
+});
+
+function handleInstall() {
+  if (!_installPrompt) return;
+  _installPrompt.prompt();
+  _installPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') showToast('🎉 Installing...');
+    _installPrompt = null;
+    document.getElementById('btnInstall').style.display = 'none';
+  });
+}
+
+/* ════════════ AUTH ════════════ */
+const CREDS = { username:'admin', password:'1234' };
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === CREDS.username && p === CREDS.password) {
+    sessionStorage.setItem('sb_admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('sb_admin');
+  location.reload();
+}
+
+if (sessionStorage.getItem('sb_admin') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.addEventListener('DOMContentLoaded', init);
+}
+
+/* ════════════ MENU DATA ════════════ */
+const DEFAULT_MENU = [
+  {id:'pr1',name:'Single Topping',category:'pizza',description:'Multiple options available',sizes:[{label:'Onion',price:80},{label:'Tomato',price:80},{label:'Capsicum',price:80},{label:'Corn',price:80}],emoji:'🍕',veg:true},
+  {id:'pr2',name:'Double Topping',category:'pizza',description:'Multiple combinations available',sizes:[{label:'Onion + Paneer',price:100},{label:'Pineapple + Capsicum',price:100},{label:'Pineapple + Corn',price:100},{label:'Corn + Capsicum',price:100}],emoji:'🍕',veg:true},
+  {id:'pc1',name:'Margherita',category:'pizza',description:'Classic cheese pizza',sizes:[{label:'R',price:150},{label:'M',price:200},{label:'L',price:300}],emoji:'🍕',veg:true,popular:true},
+  {id:'pc2',name:'Double Cheese',category:'pizza',description:'Extra cheese goodness',sizes:[{label:'R',price:150},{label:'M',price:220},{label:'L',price:330}],emoji:'🍕',veg:true},
+  {id:'pv1',name:'Veggy Special',category:'pizza',description:'Onion, Tomato, Mushroom, Olive',sizes:[{label:'R',price:150},{label:'M',price:200},{label:'L',price:350}],emoji:'🍕',veg:true},
+  {id:'pv2',name:'Veggy Holiday',category:'pizza',description:'Corned Cheese, Onion, Tomato, Corn',sizes:[{label:'R',price:150},{label:'M',price:200},{label:'L',price:350}],emoji:'🍕',veg:true},
+  {id:'ps1',name:'Spicy Sting',category:'pizza',description:'Jalapeno, Red Paprika, Onion',sizes:[{label:'R',price:180},{label:'M',price:190},{label:'L',price:340}],emoji:'🍕',veg:true,spicy:true},
+  {id:'ps2',name:'Tandoori',category:'pizza',description:'Chilly Sauce, Jalapeno, Tandoori',sizes:[{label:'R',price:170},{label:'M',price:200},{label:'L',price:350}],emoji:'🍕',veg:true,spicy:true},
+  {id:'pw1',name:'Dominator',category:'pizza',description:'Onion, Mushroom, Capsicum, Corn, Olive',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true,popular:true},
+  {id:'pw2',name:'Mexican Ride',category:'pizza',description:'Jalapeno, Red Paprika, Hot Sauce, Olive, Corn',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true,spicy:true},
+  {id:'pw3',name:'Paneer Punch',category:'pizza',description:'Paneer, Red Paprika, Mushroom, Capsicum',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true},
+  {id:'pw4',name:'London Crush',category:'pizza',description:'Mushroom, Tomato, Pepper, Capsicum, Olive',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true},
+  {id:'pw5',name:'Indian Peppermint',category:'pizza',description:'Spicy Sauce, Paneer, Red Paprika, Jalapeno, Mint',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true,spicy:true},
+  {id:'pw6',name:'Italian Classic',category:'pizza',description:'Olive, Jalapeno, Mushroom, Capsicum, Italian Herbs, Onion',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true},
+  {id:'pw7',name:'Pepper Iceland',category:'pizza',description:'Red Bell Pepper, Red Pepper, Jalapeno, Olive, Pineapple, Mushroom',sizes:[{label:'R',price:200},{label:'M',price:300},{label:'L',price:400}],emoji:'🍕',veg:true},
+  {id:'pp1',name:'Paneer Makhni',category:'pizza',description:'Paneer, Onion, Capsicum, Makhni Sauce',sizes:[{label:'R',price:250},{label:'M',price:350},{label:'L',price:450}],emoji:'🍕',veg:true,popular:true},
+  {id:'pp2',name:'Delux Bliss',category:'pizza',description:'Paneer, Tomato, Mushroom, Corn, Pineapple',sizes:[{label:'R',price:250},{label:'M',price:350},{label:'L',price:450}],emoji:'🍕',veg:true},
+  {id:'pp3',name:'Treat Paradise',category:'pizza',description:'Pineapple, Corn, Red Paprika, Extra Cheese, Jalapeno',sizes:[{label:'R',price:250},{label:'M',price:350},{label:'L',price:450}],emoji:'🍕',veg:true,spicy:true},
+  {id:'pp4',name:'Paddle Gorge',category:'pizza',description:'Onion, Tomato, Mushroom, Corn, Jalapeno, Mint Sauce',sizes:[{label:'R',price:250},{label:'M',price:350},{label:'L',price:450}],emoji:'🍕',veg:true},
+  {id:'pp5',name:'BBQ Special',category:'pizza',description:'BBQ Sauce, Red Paprika, Corn, Pineapple, Onion',sizes:[{label:'R',price:250},{label:'M',price:350},{label:'L',price:450}],emoji:'🍕',veg:true},
+  {id:'s1',name:'Veggy Grill',category:'sandwich',description:'Fresh grilled veggies',price:50,emoji:'🥪',veg:true},
+  {id:'s2',name:'Paneer Sandwich',category:'sandwich',description:'Paneer filling',price:80,emoji:'🥪',veg:true,popular:true},
+  {id:'s3',name:'Tandoori Sandwich',category:'sandwich',description:'Spicy tandoori flavor',price:90,emoji:'🥪',veg:true,spicy:true},
+  {id:'s4',name:'Premium Sandwich',category:'sandwich',description:'Premium ingredients',price:100,emoji:'🥪',veg:true},
+  {id:'b1',name:'Classic Burger',category:'burger',description:'Classic veg burger',price:40,emoji:'🍔',veg:true},
+  {id:'b2',name:'Premium Burger',category:'burger',description:'Premium patty',price:60,emoji:'🍔',veg:true},
+  {id:'b3',name:'Peri Peri Burger',category:'burger',description:'Spicy peri peri',price:80,emoji:'🍔',veg:true,spicy:true,popular:true},
+  {id:'b4',name:'Maharaja Burger',category:'burger',description:'Royal burger',price:100,emoji:'🍔',veg:true},
+  {id:'b5',name:'Crispy Paneer',category:'burger',description:'Crispy paneer patty',price:120,emoji:'🍔',veg:true},
+  {id:'pa1',name:'Red Sauce Pasta',category:'pasta',description:'Tomato basil pasta',price:100,emoji:'🍝',veg:true},
+  {id:'pa2',name:'White Sauce Pasta',category:'pasta',description:'Creamy white sauce',price:120,emoji:'🍝',veg:true,popular:true},
+  {id:'f1',name:'French Fries',category:'fries',description:'Crispy golden fries',sizes:[{label:'M',price:50},{label:'L',price:70}],emoji:'🍟',veg:true},
+  {id:'f2',name:'Masala Fries',category:'fries',description:'Spiced masala fries',sizes:[{label:'M',price:70},{label:'L',price:80}],emoji:'🍟',veg:true,spicy:true},
+  {id:'f3',name:'Cheesy Fries',category:'fries',description:'Loaded cheese fries',price:100,emoji:'🍟',veg:true,popular:true},
+  {id:'w1',name:'Veg Wrap',category:'wrap',description:'Fresh veggie wrap',price:70,emoji:'🌯',veg:true},
+  {id:'w2',name:'Aalo Wrap',category:'wrap',description:'Spiced potato',price:90,emoji:'🌯',veg:true,spicy:true},
+  {id:'w3',name:'Paneer Wrap',category:'wrap',description:'Paneer tikka wrap',price:100,emoji:'🌯',veg:true,popular:true},
+  {id:'w4',name:'Premium Wrap',category:'wrap',description:'Premium loaded',price:120,emoji:'🌯',veg:true},
+  {id:'bv1',name:'Choco Shake',category:'beverage',description:'Rich chocolate shake',price:80,emoji:'🥤',veg:true},
+  {id:'bv2',name:'Strawberry Shake',category:'beverage',description:'Fresh strawberry',price:80,emoji:'🥤',veg:true},
+  {id:'bv3',name:'Butterscotch Shake',category:'beverage',description:'Creamy butterscotch',price:80,emoji:'🥤',veg:true},
+  {id:'bv4',name:'Oreo Shake',category:'beverage',description:'Crushed Oreo shake',price:80,emoji:'🥤',veg:true,popular:true},
+  {id:'bv5',name:'Cold Coffee',category:'beverage',description:'Chilled coffee',price:80,emoji:'☕',veg:true},
+  {id:'m1',name:'Virgin Mojito',category:'mocktail',description:'Refreshing mint',price:70,emoji:'🍹',veg:true,popular:true},
+  {id:'m2',name:'Blue Curacao',category:'mocktail',description:'Tropical blue',price:70,emoji:'🍹',veg:true},
+  {id:'m3',name:'Green Apple',category:'mocktail',description:'Tangy apple',price:70,emoji:'🍹',veg:true},
+  {id:'so1',name:'Stuff Patties',category:'side',description:'Crispy stuffed patties',price:40,emoji:'🥟',veg:true},
+  {id:'so2',name:'Pizza Patties',category:'side',description:'Pizza flavored patties',price:60,emoji:'🥟',veg:true},
+  {id:'so3',name:'Garlic Bread',category:'side',description:'Buttery garlic bread',price:70,emoji:'🥖',veg:true,popular:true},
+  {id:'so4',name:'Stuffed Garlic Bread',category:'side',description:'Cheese stuffed',price:100,emoji:'🥖',veg:true},
+  {id:'so5',name:'Zingy Parcel',category:'side',description:'Spicy crispy parcels',price:120,emoji:'🥟',veg:true,spicy:true},
+  {id:'so6',name:'Calezone',category:'side',description:'Folded pizza',price:120,emoji:'🥙',veg:true},
+  {id:'d1',name:'Mayo Dip',category:'dip',description:'Creamy mayonnaise',price:20,emoji:'🥫',veg:true},
+  {id:'d2',name:'Tandoori Dip',category:'dip',description:'Spicy tandoori',price:30,emoji:'🥫',veg:true,spicy:true},
+  {id:'d3',name:'Peri Peri Dip',category:'dip',description:'Hot peri peri',price:30,emoji:'🥫',veg:true,spicy:true},
+  {id:'d4',name:'Chilly Garlic Dip',category:'dip',description:'Spicy garlic',price:20,emoji:'🥫',veg:true,spicy:true},
+  {id:'cd1',name:'Cold Drink',category:'cold_drink',description:'Refreshing cold drink',sizes:[{label:'20 RS',price:20},{label:'40 RS',price:40}],emoji:'🥤',veg:true,spicy:false}
+];
+
+const CAT_LABELS = {all:'All',weekly:'⭐ Weekly',pizza:'🍕 Pizza',sandwich:'🥪 Sandwich',burger:'🍔 Burger',cold_drink:'🥤 Cold Drinks',pasta:'🍝 Pasta',fries:'🍟 Fries',wrap:'🌯 Wrap',beverage:'🥤 Beverage',mocktail:'🍹 Mocktail',side:'🥟 Sides',dip:'🥫 Dips'};
+
+/* ════════════ STATE ════════════ */
+let menuData = [];
+let posOrder  = [];
+let posCurrentCat = 'all';
+
+/* ════════════ INIT ════════════ */
+function init() {
+  loadMenu();
+  updateTopbar();
+  renderCategoryPills();
+  renderPosMenu();
+  renderOrderPanel();
+  setInterval(updateTopbar, 60000);
+  fetchLiveOrders();
+  subscribeToOrders();
+}
+
+function updateTopbar() {
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    now.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+}
+
+/* ════════════ MENU LOAD / SAVE ════════════ */
+function loadMenu() {
+  try {
+    const stored = localStorage.getItem('sb_menu_v2');
+    menuData = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_MENU));
+  } catch(e) { menuData = JSON.parse(JSON.stringify(DEFAULT_MENU)); }
+}
+function saveMenu() { localStorage.setItem('sb_menu_v2', JSON.stringify(menuData)); }
+
+/* ════════════ POS ════════════ */
+function renderCategoryPills() {
+  const cats = ['all', 'weekly', ...new Set(menuData.map(i=>i.category))];
+  document.getElementById('posCatScroll').innerHTML = cats.map(c =>
+    `<div class="cat-pill ${c===posCurrentCat?'active':''}" onclick="setPoscat('${c}')">${CAT_LABELS[c]||c}</div>`
+  ).join('');
+}
+
+function setPoscat(c) {
+  posCurrentCat = c;
+  renderCategoryPills();
+  renderPosMenu();
+}
+
+const WEEKLY_DEALS = [
+  { day:1, dayName:'Monday',    emoji:'🌞', items:[{e:'🍕',n:'Double Topping Pizza'},{e:'☕',n:'Cold Coffee'}], price:149 },
+  { day:2, dayName:'Tuesday',   emoji:'🌮', items:[{e:'🍔',n:'Peri Peri Burger'},{e:'🍟',n:'Masala Fries'},{e:'🥤',n:'Pepsi'}], price:149 },
+  { day:3, dayName:'Wednesday', emoji:'🥗', items:[{e:'🌯',n:'Paneer Wrap'},{e:'☕',n:'Cold Coffee'}], price:149 },
+  { day:4, dayName:'Thursday',  emoji:'🌿', items:[{e:'🥖',n:'Stuffed Garlic Bread'},{e:'🥪',n:'Veg Grill Sandwich'},{e:'🥤',n:'Pepsi'}], price:149 },
+  { day:5, dayName:'Friday',    emoji:'🎉', bogo:true },
+  { day:6, dayName:'Saturday',  emoji:'🎊', items:[{e:'🌯',n:'Veg Wrap'},{e:'🍔',n:'Peri Peri Burger'},{e:'🥤',n:'Pepsi'}], price:149 }
+];
+
+const CAT_COLORS = {
+  pizza:'ch-pizza', sandwich:'ch-sandwich', burger:'ch-burger',
+  pasta:'ch-pasta', fries:'ch-fries', wrap:'ch-wrap',
+  beverage:'ch-beverage', mocktail:'ch-mocktail', side:'ch-side', dip:'ch-dip', cold_drink:'ch-cold-drink'
+};
+
+function renderPosMenu() {
+  const query = document.getElementById('posSearch').value.toLowerCase().trim();
+  const container = document.getElementById('posMenuItems');
+
+  if (posCurrentCat === 'weekly') {
+    const today = new Date().getDay();
+    container.innerHTML = `
+      <div style="margin-bottom:10px;font-size:.8rem;font-weight:700;color:var(--text-soft)">Today is <strong style="color:var(--green)">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][today]}</strong> — today's combo is highlighted</div>
+      <div class="weekly-grid">${WEEKLY_DEALS.map(d => {
+        const isToday = d.day === today;
+        if (d.bogo) return `
+          <div class="weekly-card${isToday?' wc-today':''}" style="${isToday?'border:2px solid var(--green)':''}" onclick="addWeeklyToOrder(${d.day})">
+            <div class="wc-day">${d.emoji} ${d.dayName}${isToday?' — TODAY':''}</div>
+            <div class="wc-name">BUY 1 GET 1 FREE 🍕</div>
+            <div class="wc-items">Medium &amp; Large Pizzas</div>
+            <div class="wc-footer">
+              <div class="wc-price">Special</div>
+              <button class="wc-add" onclick="event.stopPropagation();addWeeklyToOrder(${d.day})">+</button>
+            </div>
+          </div>`;
+        return `
+          <div class="weekly-card${isToday?' wc-today':''}" style="${isToday?'border:2px solid var(--green)':''}" onclick="addWeeklyToOrder(${d.day})">
+            <div class="wc-day">${d.emoji} ${d.dayName}${isToday?' — TODAY':''}</div>
+            <div class="wc-name">${d.dayName}'s Combo</div>
+            <div class="wc-items">${d.items.map(i=>i.e+' '+i.n).join('<br>')}</div>
+            <div class="wc-footer">
+              <div class="wc-price">₹${d.price}</div>
+              <button class="wc-add" onclick="event.stopPropagation();addWeeklyToOrder(${d.day})">+</button>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    return;
+  }
+
+  let items = menuData.filter(i => posCurrentCat === 'all' || i.category === posCurrentCat);
+  if (query) items = items.filter(i => i.name.toLowerCase().includes(query) || (i.description||'').toLowerCase().includes(query));
+
+  if (items.length === 0) {
+    container.innerHTML = `<div class="op-empty" style="margin-top:30px"><div class="oe-icon">😕</div>No items found</div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="pos-items">${items.map(item => {
+    const hasSizes = item.sizes && item.sizes.length > 0;
+    const price = hasSizes ? `₹${item.sizes[0].price}+` : `₹${item.price}`;
+    const action = hasSizes ? `openSizeModal('${item.id}')` : `addToOrder('${item.id}',null,${item.price})`;
+    const sizeHint = hasSizes ? `<div class="pi-sizes">${item.sizes.map(s=>`<span class="pi-sz">${s.label} ₹${s.price}</span>`).join('')}</div>` : '';
+    const colorClass = CAT_COLORS[item.category] || 'ch-default';
+    return `
+      <div class="pos-item" onclick="${action}">
+        <div class="pi-card-top ${colorClass}">
+          <div class="pi-emoji">${item.emoji}</div>
+        </div>
+        <div class="pi-meta">
+          <div class="pi-name">${item.name}</div>
+          <div class="pi-cat">${item.category}</div>
+          ${sizeHint}
+        </div>
+        <div class="pi-price-wrap">
+          <div class="pi-price">${price}</div>
+          <div class="pi-add-btn" onclick="event.stopPropagation();${action}">+</div>
+        </div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+function addWeeklyToOrder(dayNum) {
+  const deal = WEEKLY_DEALS.find(d=>d.day===dayNum);
+  if (!deal) return;
+  const key = 'weekly-' + dayNum;
+  const name = deal.bogo ? "Friday BOGO Combo" : deal.dayName + "'s Special Combo";
+  const price = deal.price || 0;
+  const ex = posOrder.find(o=>o.key===key);
+  if (ex) ex.qty++;
+  else posOrder.push({ key, id:key, name, emoji:deal.emoji, size:null, price, qty:1 });
+  renderOrderPanel();
+  showToast(`${deal.emoji} ${name} added!`);
+}
+
+/* ─── SIZE MODAL ─── */
+let sizeModalItem = null;
+let sizeModalSelected = null;
+
+function openSizeModal(id) {
+  const item = menuData.find(i=>i.id===id);
+  if (!item || !item.sizes) return;
+  sizeModalItem = item;
+  sizeModalSelected = null;
+  document.getElementById('smEmoji').textContent = item.emoji;
+  document.getElementById('smName').textContent = item.name;
+  document.getElementById('smDesc').textContent = item.description || '';
+  const hintText = (id === 'pr1' || id === 'pr2') ? 'Choose a topping' : 'Choose a size';
+  document.querySelector('.sm-sizes-label').textContent = hintText;
+  document.getElementById('smSizes').innerHTML = item.sizes.map(s => `
+    <div class="sm-sz-btn" onclick="selectSize('${s.label}',${s.price},this)">
+      <span class="sm-sz-label">${s.label}</span>
+      <span class="sm-sz-price">₹${s.price}</span>
+    </div>`).join('');
+  document.getElementById('smAddBtn').disabled = true;
+  document.getElementById('smAddBtn').textContent = 'Add to Order';
+  document.getElementById('sizeModal').classList.add('active');
+}
+
+function selectSize(label, price, el) {
+  sizeModalSelected = { label, price };
+  document.querySelectorAll('.sm-sz-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn = document.getElementById('smAddBtn');
+  btn.disabled = false;
+  btn.textContent = `Add ${label} — ₹${price}`;
+}
+
+function confirmSize() {
+  if (!sizeModalItem || !sizeModalSelected) return;
+  addToOrder(sizeModalItem.id, sizeModalSelected.label, sizeModalSelected.price);
+  closeSizeModal();
+}
+
+function closeSizeModal() {
+  document.getElementById('sizeModal').classList.remove('active');
+  sizeModalItem = null;
+  sizeModalSelected = null;
+}
+
+function addToOrder(id, size, price) {
+  const item = menuData.find(i=>i.id===id);
+  if (!item) return;
+
+  const isFriday = new Date().getDay() === 5;
+  const isPizza = item.category === 'pizza';
+  const isBogoSize = size === 'M' || size === 'L';
+
+  // List of pizzas eligible for Friday BOGO
+  const BOGO_PIZZAS = [
+    'dominator', 'mexican ride', 'paneer punch', 'london crush',
+    'indian pepermint', 'italian classic', 'pepper iceland',
+    'paneer makhani', 'paneer makhni', 'delux makhani', 'delux bliss',
+    'treat paradise', 'paddle gorge', 'bbq special'
+  ];
+  const isBogoPizza = BOGO_PIZZAS.includes(item.name.toLowerCase());
+
+  // 1. Add Paid Item
+  const key = id + (size||'') + '_paid';
+  const ex = posOrder.find(o=>o.key===key);
+  if (ex) {
+    ex.qty++;
+  } else {
+    posOrder.push({ key, id, name:item.name, emoji:item.emoji, size, price, qty:1 });
+  }
+
+  // 2. Add Free Item if Friday BOGO applies
+  if (isFriday && isPizza && isBogoSize && isBogoPizza) {
+    const bogoKey = id + (size||'') + '_free';
+    const exBogo = posOrder.find(o=>o.key===bogoKey);
+    if (exBogo) {
+      exBogo.qty++;
+    } else {
+      posOrder.push({ 
+        key: bogoKey, 
+        id: id + '_bogo', 
+        name: `BOGO FREE: ${item.name}`, 
+        emoji: '🎁', 
+        size, 
+        price: 0, 
+        qty: 1 
+      });
+    }
+    showToast(`🎉 Friday BOGO: Free ${size} Pizza added!`);
+  } else {
+    showToast(`${item.emoji} ${item.name}${size?' ('+size+')':''} added!`);
+  }
+
+  renderOrderPanel();
+}
+
+function changeQty(key, delta) {
+  const idx = posOrder.findIndex(o=>o.key===key);
+  if (idx === -1) return;
+  posOrder[idx].qty += delta;
+  if (posOrder[idx].qty <= 0) posOrder.splice(idx, 1);
+  renderOrderPanel();
+}
+
+function removeFromOrder(key) {
+  posOrder = posOrder.filter(o=>o.key!==key);
+  renderOrderPanel();
+}
+
+function clearOrder() {
+  posOrder = [];
+  currentEditOrderId = null;
+  document.getElementById('posTable').value = '';
+  document.getElementById('posCustomerName').value = '';
+  document.getElementById('posCustomerPhone').value = '';
+  renderOrderPanel();
+}
+
+
+function renderOrderPanel() {
+  const container = document.getElementById('opItems');
+  const total = posOrder.reduce((s,o)=>s+o.price*o.qty,0);
+  const count = posOrder.reduce((s,o)=>s+o.qty,0);
+  document.getElementById('opItemCount').textContent = count;
+  document.getElementById('opTotalAmt').textContent = '₹'+total;
+
+  const btnUpdate = document.getElementById('btnUpdateOrder');
+  if (btnUpdate) {
+    btnUpdate.style.display = currentEditOrderId ? 'flex' : 'none';
+  }
+
+  // Update FAB + topbar cart btn count
+  const fab = document.getElementById('fabOrder');
+  const fabCount = document.getElementById('fabCount');
+  const topbarCount = document.getElementById('topbarCartCount');
+  fabCount.textContent = count;
+  if (topbarCount) topbarCount.textContent = count;
+  fab.style.display = count > 0 ? 'flex' : 'none';
+
+  if (posOrder.length === 0) {
+    container.innerHTML = `<div class="op-empty"><div class="oe-icon">🛒</div>No items added yet</div>`;
+    return;
+  }
+
+  container.innerHTML = posOrder.map(o=>`
+    <div class="order-row">
+      <div style="font-size:1.2rem">${o.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="or-name">${o.name}</div>
+        ${o.size?`<div class="or-size">Size: ${o.size}</div>`:''}
+      </div>
+      <div class="or-qty-wrap">
+        <button class="or-qty-btn" onclick="changeQty('${o.key}',-1)">−</button>
+        <div class="or-qty">${o.qty}</div>
+        <button class="or-qty-btn" onclick="changeQty('${o.key}',1)">+</button>
+      </div>
+      <div class="or-price">₹${o.price*o.qty}</div>
+      <button class="or-remove" onclick="removeFromOrder('${o.key}')">🗑</button>
+    </div>`).join('');
+}
+
+/* ════════════ RECEIPT ════════════ */
+async function printReceipt() {
+  if (posOrder.length === 0) { showToast('⚠️ Add items first!'); return; }
+  
+  const table = document.getElementById('posTable').value || 'Counter';
+  const custName = document.getElementById('posCustomerName').value.trim() || 'Customer';
+  const custPhone = document.getElementById('posCustomerPhone').value.trim();
+  const note = `👤 ${custName}${custPhone ? ' | 📞 ' + custPhone : ''} | POS Walk-in`;
+
+  const total = posOrder.reduce((s,o)=>s+o.price*o.qty,0);
+
+  const now = new Date();
+  const orderId = Date.now();
+
+  const printBtn = document.querySelector('.btn-print');
+  if (printBtn) { printBtn.disabled = true; printBtn.style.opacity = '0.5'; }
+
+  try {
+    if (currentEditOrderId) {
+      // 1. Update existing order
+      const { error } = await _supabase.from('orders').update({
+        table_no: String(table),
+        items: posOrder.map(i => ({ name: i.name, emoji: i.emoji, size: i.size || null, price: i.price, qty: i.qty })),
+        total: total,
+        status: 'done',
+        note: note
+      }).eq('id', currentEditOrderId);
+      
+      if (error) {
+        console.error('Supabase Update Error:', error);
+        showToast('⚠️ Database update failed. Printed anyway.');
+      }
+    } else {
+      // 1. Save to Supabase globally as new order
+      const { error } = await _supabase.from('orders').insert({
+        table_no: String(table),
+        items: posOrder.map(i => ({ name: i.name, emoji: i.emoji, size: i.size || null, price: i.price, qty: i.qty })),
+        total: total,
+        status: 'confirmed', // 'confirmed' so kitchen sees it on Live Orders
+        note: note
+      });
+
+
+      if (error) {
+        console.error('Supabase Insert Error:', error);
+        showToast('⚠️ Cloud sync failed. Saved locally.');
+      }
+    }
+  } catch (err) {
+    console.error('Network Error:', err);
+    showToast('⚠️ Network issue. Saved locally.');
+  }
+
+  if (printBtn) { printBtn.disabled = false; printBtn.style.opacity = '1'; }
+
+  // 2. Save to local orders (always happens so physical receipt isn't blocked)
+  saveOrder({ id:orderId, table, items:[...posOrder], total, time:now.toISOString() });
+
+  // Build receipt HTML
+  const itemRows = posOrder.map(o=>`
+    <div class="rp-row">
+      <span>${o.name}${o.size?' ('+o.size+')':''}</span>
+      <span></span>
+    </div>
+    <div class="rp-row" style="font-size:9px">
+      <span style="padding-left:8px">× ${o.qty} @ ₹${o.price}</span>
+      <span>₹${o.price*o.qty}</span>
+    </div>`).join('');
+
+  document.getElementById('receiptPrint').innerHTML = `
+    <div class="rp-center">
+      <img src="../logo2.png" class="rp-logo">
+      <div class="rp-title">Street Bite</div>
+      <div class="rp-sub">📞 +91 97855 13261<br>📞 +91 76890 87366</div>
+    </div>
+    <div class="rp-divider"></div>
+    <div class="rp-row"><span class="rp-label">Order #</span><span class="rp-val">${String(orderId).slice(-6)}</span></div>
+    <div class="rp-row"><span class="rp-label">Table</span><span class="rp-val">${table}</span></div>
+    <div class="rp-row"><span class="rp-label">Customer</span><span class="rp-val">${custName}</span></div>
+    ${custPhone ? `<div class="rp-row"><span class="rp-label">Phone</span><span class="rp-val">${custPhone}</span></div>` : ''}
+    <div class="rp-row"><span class="rp-label">Date</span><span class="rp-val">${now.toLocaleDateString('en-IN')}</span></div>
+    <div class="rp-divider"></div>
+    ${itemRows}
+    <div class="rp-divider"></div>
+    <div class="rp-total-row"><span class="rp-total-lbl">TOTAL</span><span class="rp-total-val">₹${total}</span></div>
+    <div class="rp-divider"></div>
+    <div class="rp-footer">
+      <div class="rp-thanks">Thank you for visiting!</div>
+      Come again soon 😊
+    </div>
+  `;
+
+
+  setTimeout(() => {
+    window.print();
+    clearOrder();
+    closeMobileOrder();
+    showToast('✅ Receipt printed & order saved!');
+  }, 100);
+}
+
+/* ════════════ ORDERS ════════════ */
+function saveOrder(order) {
+  let orders = getOrders();
+  orders.unshift(order);
+  localStorage.setItem('sb_orders_v1', JSON.stringify(orders));
+}
+
+function getOrders() {
+  try { return JSON.parse(localStorage.getItem('sb_orders_v1')) || []; }
+  catch(e) { return []; }
+}
+
+function renderOrdersPage() {
+  const orders = getOrders();
+  // Desktop table
+  const body = document.getElementById('ordersBody');
+  if (orders.length === 0) {
+    body.innerHTML = `<tr><td colspan="5" class="no-orders">No orders yet 📭</td></tr>`;
+  } else {
+    body.innerHTML = orders.map(o => {
+      const d = new Date(o.time);
+      const itemsList = o.items.map(i=>`${i.emoji} ${i.name}${i.size?' ('+i.size+')':''} ×${i.qty}`).join(', ');
+      return `<tr>
+        <td>#${String(o.id).slice(-6)}</td>
+        <td>${d.toLocaleDateString('en-IN')}<br><span style="font-size:.75rem;color:#888">${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span></td>
+        <td><span class="badge-table">Table ${o.table}</span></td>
+        <td><div class="order-items-list">${itemsList}</div></td>
+        <td style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--green)">₹${o.total}</td>
+      </tr>`;
+    }).join('');
+  }
+  // Mobile cards
+  const cards = document.getElementById('ordersCards');
+  if (orders.length === 0) {
+    cards.innerHTML = `<div class="op-empty"><div class="oe-icon">📭</div>No orders yet</div>`;
+  } else {
+    cards.innerHTML = orders.map(o => {
+      const d = new Date(o.time);
+      const itemsList = o.items.map(i=>`${i.emoji} ${i.name}${i.size?' ('+i.size+')':''} × ${i.qty}`).join('<br>');
+      return `<div class="order-card">
+        <div class="oc-header">
+          <div class="oc-id">#${String(o.id).slice(-6)}</div>
+          <div class="oc-total">₹${o.total}</div>
+        </div>
+        <div class="oc-meta">
+          <span class="oc-tag">🪑 Table ${o.table}</span>
+          <span class="oc-tag">📅 ${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>
+          <span class="oc-tag">⏰ ${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
+        </div>
+        <div class="oc-items">${itemsList}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ════════════ FEEDBACK ════════════ */
+async function renderFeedbackPage() {
+    const grid = document.getElementById('feedbackGrid');
+    const tableWrap = document.getElementById('feedbackTableWrap');
+    const body = document.getElementById('feedbackBody');
+    const summary = document.getElementById('feedbackSummary');
+    if (!body) return;
+
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#888;">Loading feedback...</td></tr>';
+
+    // Fetch orders that have a rating in the note
+    const { data, error } = await _supabase
+        .from('orders')
+        .select('id, created_at, note, table_no, total')
+        .ilike('note', '%Rating%')
+        .order('id', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+        summary.style.display = 'none';
+        body.innerHTML = '<tr><td colspan="6" class="no-orders" style="text-align:center;padding:60px;">🌟 No feedback received yet</td></tr>';
+        return;
+    }
+
+    // Stats calculations
+    let totalStars = 0;
+    data.forEach(o => {
+        const match = (o.note || '').match(/⭐ Rating: (\d)\/5/);
+        if (match) totalStars += parseInt(match[1]);
+    });
+    
+    const avg = totalStars / data.length;
+    document.getElementById('avgRating').textContent = avg.toFixed(1);
+    document.getElementById('totalReviews').textContent = data.length;
+    summary.style.display = 'flex';
+
+    // Table view for desktop
+    body.innerHTML = data.map(o => {
+        const info = parseOrderNote(o.note);
+        let stars = 0;
+        const match = (o.note || '').match(/⭐ Rating: (\d)\/5/);
+        if (match) stars = parseInt(match[1]);
+
+        const date = new Date(o.created_at).toLocaleString('en-IN', {
+            day: 'numeric', month: 'numeric', year: 'numeric'
+        });
+        const time = new Date(o.created_at).toLocaleString('en-IN', {
+            hour: '2-digit', minute: '2-digit', hour12: true
+        });
+
+        const starDisplay = '★'.repeat(stars) + '<span style="color:#eee">★</span>'.repeat(5-stars);
+        
+        return `
+            <tr>
+                <td>#${String(o.id).slice(-6)}</td>
+                <td>
+                    <div style="font-size:0.85rem">${date}</div>
+                    <div style="font-size:0.7rem; color:var(--text-soft)">${time}</div>
+                </td>
+                <td><span class="badge-table">Table ${o.table_no}</span></td>
+                <td style="font-family:'Fredoka One', cursive; color:var(--text)">${info.name || 'Anonymous Diner'}</td>
+                <td>
+                    <div class="rev-stars" style="margin:0; font-size:1rem">${starDisplay}</div>
+                </td>
+                <td style="font-family:'Fredoka One', cursive; color:var(--green);">₹${o.total}</td>
+            </tr>
+        `;
+    }).join('');
+
+    // Grid view for mobile (matches the review-card look for better aesthetics)
+    if (grid) {
+        grid.innerHTML = data.map(o => {
+            const info = parseOrderNote(o.note);
+            let stars = 0;
+            const match = (o.note || '').match(/⭐ Rating: (\d)\/5/);
+            if (match) stars = parseInt(match[1]);
+            const starDisplay = '★'.repeat(stars) + '<span style="color:#eee">★</span>'.repeat(5-stars);
+            const items = Array.isArray(o.items) ? o.items : [];
+            const itemsHTML = items.map(i =>
+              `<li><span>${i.emoji||'🍽️'} ${i.name}${i.size?' ('+i.size+')':''} × ${i.qty}</span><span>₹${i.price*i.qty}</span></li>`
+            ).join('');
+
+            return `
+            <div class="review-card" onclick="this.classList.toggle('expanded')">
+              <div class="rev-name">${info.name || 'Anonymous'}</div>
+              <div class="rev-date">#${String(o.id).slice(-6)} · Table ${o.table_no}</div>
+              <div class="rev-stars">${starDisplay}</div>
+              ${info.reviewComment ? `<div class="rev-comment">"${info.reviewComment}"</div>` : ''}
+              <div class="rev-badge">₹${o.total}</div>
+              
+              <div class="rev-expanded-details">
+                <ul class="lc-items">${itemsHTML}</ul>
+                <div class="lc-info-grid" style="margin-top:0;">
+                  <div class="lc-info-box">
+                    <span class="lc-info-label">Phone</span>
+                    <span class="lc-info-val">${info.phone || 'N/A'}</span>
+                  </div>
+                  <div class="lc-info-box">
+                    <span class="lc-info-label">Payment</span>
+                    <span class="lc-info-val">${info.payment || 'At Counter'}</span>
+                  </div>
+                  <div class="lc-info-box" style="grid-column: span 2;">
+                    <span class="lc-info-label">Address / Table Location</span>
+                    <span class="lc-info-val">${info.address || (o.table_no === 'Home' ? 'No address given' : 'Dining Area')}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="rev-expand-hint">Tap for more details</div>
+            </div>`;
+        }).join('');
+    }
+}
+
+/* ════════════ MOBILE ORDER PANEL ════════════ */
+function toggleMobileOrder() {
+  const panel = document.getElementById('orderPanel');
+  const backdrop = document.getElementById('orderBackdrop');
+  panel.classList.toggle('mobile-open');
+  backdrop.classList.toggle('active');
+}
+
+function closeMobileOrder() {
+  document.getElementById('orderPanel').classList.remove('mobile-open');
+  document.getElementById('orderBackdrop').classList.remove('active');
+}
+
+/* ════════════ EXPORT ════════════ */
+function exportData() {
+  const orders = getOrders();
+  const now = new Date();
+  const totalRevenue = orders.reduce((s,o)=>s+o.total,0);
+
+  const orderRows = orders.length === 0
+    ? `<tr><td colspan="5" style="text-align:center;padding:30px;color:#888;">No orders recorded yet.</td></tr>`
+    : orders.map(o => {
+        const d = new Date(o.time);
+        const itemsList = o.items.map(i =>
+          `${i.emoji} ${i.name}${i.size ? ' ('+i.size+')' : ''} × ${i.qty} = ₹${i.price * i.qty}`
+        ).join('<br>');
+        return `<tr>
+          <td>#${String(o.id).slice(-6)}</td>
+          <td>${d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'})}<br>
+              <span style="color:#888;font-size:12px">${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span></td>
+          <td style="text-align:center">Table ${o.table}</td>
+          <td>${itemsList}</td>
+          <td style="text-align:right;font-weight:700;color:#1e5c3a">₹${o.total}</td>
+        </tr>`;
+      }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Street Bite — Order Report</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f0; color: #111; margin: 0; padding: 32px; }
+  .report-wrap { max-width: 860px; margin: 0 auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,.1); }
+  .report-header { background: #1e5c3a; color: white; padding: 28px 32px; }
+  .rh-title { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .rh-sub { font-size: 13px; opacity: .7; }
+  .summary-bar { display: flex; gap: 0; border-bottom: 1px solid #eee; }
+  .summary-item { flex: 1; padding: 18px 24px; border-right: 1px solid #eee; }
+  .summary-item:last-child { border-right: none; }
+  .si-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; margin-bottom: 4px; }
+  .si-val { font-size: 22px; font-weight: 800; color: #1e5c3a; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f8f8f4; padding: 12px 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #888; text-align: left; border-bottom: 2px solid #eee; }
+  td { padding: 14px 20px; border-bottom: 1px solid #f0f0eb; font-size: 13px; line-height: 1.6; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf6; }
+  .report-footer { padding: 16px 32px; background: #f8f8f4; font-size: 12px; color: #aaa; text-align: center; }
+</style>
+</head>
+<body>
+<div class="report-wrap">
+  <div class="report-header">
+    <div class="rh-title">🔥 Street Bite — Order Report</div>
+    <div class="rh-sub">Generated on ${now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'})} at ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-item">
+      <div class="si-label">Total Orders</div>
+      <div class="si-val">${orders.length}</div>
+    </div>
+    <div class="summary-item">
+      <div class="si-label">Total Revenue</div>
+      <div class="si-val">₹${totalRevenue}</div>
+    </div>
+    <div class="summary-item">
+      <div class="si-label">Avg Order Value</div>
+      <div class="si-val">₹${orders.length ? Math.round(totalRevenue/orders.length) : 0}</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Date &amp; Time</th>
+        <th>Table</th>
+        <th>Items Ordered</th>
+        <th style="text-align:right">Total</th>
+      </tr>
+    </thead>
+    <tbody>${orderRows}</tbody>
+  </table>
+  <div class="report-footer">Street Bite POS · Frontend-only system · Data from localStorage</div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `streetbite-orders-${now.toISOString().slice(0,10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Report exported!');
+}
+
+const pageTitles = { pos:'Billing POS', live:'⚡ Live Orders', orders:'Order History', feedback:'🌟 Feedback' };
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mn-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+  document.getElementById('mn-'+page)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[page];
+  closeMobileOrder();
+  if (page === 'orders') renderOrdersPage();
+  if (page === 'live') renderLiveOrders();
+  if (page === 'feedback') renderFeedbackPage();
+}
+
+/* ════════════ TOAST ════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
